@@ -1,0 +1,113 @@
+.lab {
+  margin: 30px auto;
+  width: min(96%, 1100px);
+}
+.lab .box {
+  margin: 18px 0;
+  overflow: auto;
+}
+.lab fieldset {
+  border: 0;
+  align-items: end;
+  padding: 0;
+}
+.lab input {
+  width: 108px;
+}
+.lab progress {
+  width: 100%;
+  accent-color: var(--gold);
+  margin-bottom: 20px;
+}
+.lab .stats {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+.breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr));
+  gap: 20px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th,
+td {
+  text-align: right;
+  border-bottom: 1px solid var(--hair);
+  padding: 7px 3px;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+  color: var(--gold);
+}
+.lab h3 {
+  margin: 18px 0 12px;
+}
+.lab fieldset {
+  min-width: 0;
+}
+.lab .editor details,
+.lab fieldset > details,
+.lab section details {
+  border-top: 1px solid var(--hair);
+  padding: 8px 0;
+}
+.lab .editor .row {
+  margin-bottom: 16px;
+}
+.lab .editor table input {
+  width: 64px;
+}
+.lab .pack {
+  max-height: 300px;
+  overflow: auto;
+  padding-right: 10px;
+}
+.lab .pack .line {
+  padding: 5px;
+  border-bottom: 1px solid var(--hair);
+}
+.lab .pack label,
+.lab .compare {
+  display: flex;
+  align-items: center;
+}
+.lab input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+}
+.lab fieldset > .gold {
+  width: 100%;
+  margin: 12px auto;
+}
+.lab .bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.meter {
+  display: grid;
+  grid-template-columns: 15px 1fr 64px;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.meter div {
+  background: #180e16;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 10px;
+  background: #92d8c0;
+}
+.meter:last-child i {
+  background: var(--gold);
+}

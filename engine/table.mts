@@ -1,0 +1,194 @@
+import * as G from './rules.mts'
+import type { GameState } from '../game.js'
+import { completeRoster, validateBots } from './roster.mts'
+import { checkProfiles, defaults } from './profiles.mts'
+
+export interface Command {
+  op:
+    | 'create'
+    | 'join'
+    | 'ready'
+    | 'poll'
+    | 'move'
+    | 'watch'
+    | 'replace'
+    | 'leave'
+    | 'release'
+  code: string
+  hero: number
+  n: number
+  humans?: number
+  bots?: number[]
+  profiles?: number[]
+  key: string
+  index: number
+  rev: number
+}
+interface Room {
+  n: number
+  humans?: number
+  bots?: number[]
+  profiles?: number[]
+  ids: number[]
+  keys: string[]
+  seen: number[]
+  ready?: boolean[]
+  last: number
+  next?: number
+  g?: GameState
+}
+type Random = { token: () => string; pick: (n: number) => number }
+function valid(
+  value: unknown,
+  message = 'Salon ou session introuvable',
+): asserts value {
+  if (!value) throw Error(message)
+}
+function checkHero(h: number) {
+  valid(Number.isInteger(h) && h >= 0 && h < 6, 'Choisis un monstre')
+}
+export function createRoom(
+  { n, hero, humans, bots = [], profiles = defaults }: Command,
+  now: number,
+  key: string,
+): Room {
+  checkHero(hero)
+  const count = humans ?? 2
+  valid(
+    Number.isInteger(count) &&
+      count >= 1 &&
+      count <= n &&
+      [3, 4, 5, 6].includes(n),
+    'Table indisponible',
+  )
+  validateBots(n, hero, count, bots)
+  checkProfiles(profiles)
+  return {
+    n,
+    humans: count,
+    bots: [...bots],
+    profiles: [...profiles],
+    ids: [hero],
+    keys: [key],
+    seen: [now],
+    last: now,
+    ready: humans === undefined ? undefined : [false],
+  }
+}
+export function updateRoom(r: Room, cmd: Command, now: number, random: Random) {
+  const { op, code, hero, rev, index } = cmd
+  let key = cmd.key
+  const count = r.humans ?? 2
+  if (r.g && op !== 'watch')
+    valid(['poll', 'move', 'replace'].includes(op), 'Salon fermé')
+  const absent = (j: number) => now - r.seen[j] > 15000
+  const missing = () =>
+    r.keys
+      .map((_, j) => j)
+      .filter((j) => absent(j) && !r.g?.substitutes?.includes(j))
+  if (op === 'watch') {
+    valid(r.g, 'Attends le début de la partie.')
+    return { code, offline: !!missing().length, view: G.view(r.g, -1) }
+  }
+  if (op === 'join') {
+    checkHero(hero)
+    valid(!r.g && r.keys.length < count, 'Cette table est déjà complète')
+    valid(
+      !r.ids.includes(hero),
+      'Ce monstre est déjà pris, choisis-en un autre',
+    )
+    valid(
+      !r.bots?.includes(hero),
+      'Ce personnage est réservé à un robot. Choisis-en un autre.',
+    )
+    key = random.token()
+    r.keys.push(key)
+    r.ids.push(hero)
+    r.ready?.push(false)
+  }
+  const i = r.keys.indexOf(key)
+  valid(i >= 0)
+  if (op === 'leave' || op === 'release') {
+    const seat = op === 'leave' ? i : index
+    valid(
+      !r.g &&
+        seat > 0 &&
+        (op === 'leave' || (i === 0 && missing().includes(seat))),
+      'Place indisponible',
+    )
+    for (const list of [r.ids, r.keys, r.seen, r.ready]) list?.splice(seat, 1)
+    if (op === 'leave') return { code, left: true }
+  }
+  if (op === 'ready') {
+    valid(!r.g && r.ready, 'Salon fermé')
+    r.ready[i] = !r.ready[i]
+  }
+  r.last = r.seen[i] = now
+  if (!r.g) {
+    valid(
+      ['join', 'ready', 'poll', 'create', 'release'].includes(op),
+      'La partie n’a pas commencé',
+    )
+    if (r.keys.length < count || r.ready?.some((x) => !x) || missing().length)
+      return {
+        code,
+        key,
+        waiting: true,
+        bots: r.bots ?? [],
+        n: r.n,
+        hero: r.ids[0],
+        seats: [...r.ids],
+        ready: r.ready?.slice(),
+        humans: count,
+        me: i,
+        absent: missing(),
+      }
+    r.ids = completeRoster(r.n, r.ids, r.bots ?? [], random.pick)
+    r.g = G.create(r.ids, count, random.pick(2 ** 32))
+    r.g.profiles = r.profiles ?? defaults
+    r.next = now + 1800
+  }
+  const g = r.g
+  // The original token always reclaims its seat. A substitute never receives that token.
+  if (g.substitutes?.includes(i))
+    g.substitutes = g.substitutes.filter((j) => j !== i)
+  const leader = r.keys.findIndex((_, j) => !absent(j))
+  if (op === 'replace') {
+    valid(
+      g.phase !== 'won' && i === leader && missing().includes(index),
+      'Remplacement impossible',
+    )
+    ;(g.substitutes ??= []).push(index)
+    r.next = now + 1800
+  }
+  const offline = missing().length > 0
+  if (op === 'move') {
+    valid(!offline, 'En attente de reconnexion')
+    valid(
+      rev === g.rev ||
+        (g.phase === 'pact' &&
+          g.pacts.some((x) => x != null) &&
+          rev === g.rev - 1 &&
+          G.choices(g, i).length),
+      'La table a évolué, réessaie',
+    )
+    G.step(g, i, index)
+    r.next = now + G.delay(g)
+  } else if (!offline && now >= (r.next ?? 0)) {
+    const actor = G.actor(g)
+    if (actor >= count || g.substitutes?.includes(actor)) {
+      G.bot(g)
+      r.next = now + G.delay(g)
+    }
+  }
+  const view = G.view(g, i)
+  return {
+    code,
+    key,
+    offline,
+    view,
+    absent: missing(),
+    canReplace: leader === i,
+    substitutes: g.substitutes ?? [],
+  }
+}

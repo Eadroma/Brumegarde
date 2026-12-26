@@ -1,0 +1,31 @@
+.rancune {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  print-color-adjust: exact;
+}
+.rancune img {
+  display: block;
+  width: 100%;
+  border-radius: 3cqw;
+}
+.rancune span {
+  position: absolute;
+  inset: 66.4% 3.8% 24.7%;
+  display: grid;
+  place-items: center;
+  font: 800 4.5cqw/1 system-ui;
+  letter-spacing: 0.08cqw;
+  border-radius: 1.6cqw;
+  color: #fff6e3;
+  background: #433348;
+}
+.rancune span:last-child {
+  inset: 77.55% 3.8% 2.6%;
+  padding: 1cqw 2cqw;
+  font: 500 4.1cqw/1.14 system-ui;
+  text-align: center;
+  color: #332430;
+  background: #eadaba;
+  border: 0.32cqw solid #bca278;
+}

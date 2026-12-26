@@ -1,0 +1,35 @@
+{
+  "name": "brumegarde",
+  "version": "0.3.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "start": "node server.js",
+    "dev": "node scripts/build.mjs --watch",
+    "test": "npm run build && node test.js && node tests/board.mjs && node tests/react.mjs && npm run test:cloud",
+    "simulate": "node simulate.js 300",
+    "test:visuel": "npm run build && node scripts/visuel.mjs",
+    "test:profils": "node scripts/profils.mjs",
+    "test:complet": "npm test && npm run test:profils && node scripts/visuel.mjs",
+    "build:public": "tsc --noEmit && node scripts/build.mjs --public && node scripts/public.mjs",
+    "test:cloud": "node --test tests/cloud.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "0.507.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.25.12",
+    "happy-dom": "21.0.4",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "typescript": "5.7.3"
+  }
+}

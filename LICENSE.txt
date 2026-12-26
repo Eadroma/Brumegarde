@@ -1,0 +1,45 @@
+BRUMEGARDE — SANS FOI NI ROI
+Licence propriétaire française · version 1
+
+1. Titularité et périmètre
+
+Les titulaires respectifs conservent leurs droits sur les éléments originaux
+protégés du jeu, notamment son code, ses textes, ses illustrations, ses
+compositions graphiques et son matériel de jeu. La mise à disposition
+n’emporte aucune cession de droits. Cette licence ne revendique aucun
+monopole sur les idées, méthodes ou mécanismes de jeu en tant que tels.
+
+2. Usage autorisé
+
+Les titulaires autorisent à titre gratuit et non exclusif le jeu personnel,
+privé et non commercial depuis une instance autorisée, y compris entre
+invités. Sont permis les actes techniques nécessaires à cet usage dans le
+navigateur et l’impression du matériel expressément proposé à imprimer pour
+ces parties privées. Cette autorisation est personnelle et non transférable.
+
+3. Droits réservés
+
+En dehors de ces usages et des réserves ci-dessous, toute reproduction,
+adaptation, traduction, extraction d’éléments protégés, incorporation dans
+un autre projet, redistribution, republication, mise à disposition d’une
+instance, exploitation commerciale ou sous-licence requiert l’autorisation
+écrite préalable des titulaires concernés. La visibilité des sources ne
+constitue pas une licence libre ou open source.
+
+4. Limites et exceptions
+
+Ces restrictions ne réduisent aucun droit ni aucune exception que la loi
+applicable accorde indépendamment de la présente licence. Sont notamment
+préservés, dans les conditions légales, les droits de la personne habilitée
+à utiliser un logiciel concernant la sauvegarde, l’observation, l’étude,
+les tests et l’interopérabilité. Les droits moraux restent réservés.
+
+Lors d’une publication sur GitHub, les droits accordés par les conditions
+applicables de GitHub à la plateforme, à ses affiliés et aux utilisateurs
+restent intégralement préservés, y compris la consultation et les forks
+publics permis sur le service. Voir les sections D.4 à D.8 de
+https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
+
+Les composants tiers restent exclusivement soumis à leurs propres licences.
+Les avis des composants distribués sont reproduits dans THIRD-PARTY.txt.
+Aucune restriction de cette licence ne s’y substitue.

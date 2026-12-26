@@ -1,0 +1,354 @@
+.sound {
+  position: relative;
+}
+.sound summary {
+  list-style: none;
+  padding: 7px 10px;
+  color: var(--soft);
+  margin: 0 !important;
+}
+.sound > section {
+  position: absolute;
+  z-index: 12;
+  top: 100%;
+  right: 0;
+  width: 224px;
+}
+.sound input,
+.tutorial progress,
+.replay input {
+  display: block;
+  width: 100%;
+  accent-color: var(--gold);
+  margin: 10px auto 16px;
+}
+.replay,
+.tutorial {
+  margin: 18px auto;
+  text-align: center;
+  max-width: 920px;
+  width: 100%;
+}
+.tutorial .portrait {
+  width: 64px;
+  border-radius: 50%;
+}
+.tutorial .relics {
+  margin-inline: 0;
+  width: 235px;
+}
+.tutorial > .row {
+  margin-bottom: 18px;
+}
+.tutorial .card {
+  width: 170px;
+}
+.tutorial .decision {
+  max-width: 450px;
+}
+.tutorial .choice {
+  margin: 4px;
+}
+.replay .memory {
+  margin: 16px auto;
+  padding: 16px;
+  background: radial-gradient(ellipse, #266658, #0e332e);
+  border: 1px solid var(--rim);
+  border-radius: 16px;
+  animation: open 0.24s;
+}
+.replay .row > div:not(.card) {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 180px;
+  padding: 8px;
+  border-radius: 10px;
+}
+.replay .focus {
+  box-shadow: 0 0 0 1px var(--gold);
+  background: #ffd87815;
+}
+.replay .portrait {
+  width: 56px;
+  border-radius: 50%;
+}
+.replay small {
+  font-size: 12px;
+}
+.rail .line button {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+.rail li small {
+  display: block;
+  font-size: 12px;
+}
+.rail li b {
+  font: 600 11px system-ui;
+  color: var(--gold);
+}
+.victory {
+  padding: 24px 6px;
+  background: radial-gradient(ellipse at 50% 30%, #ffd56726, transparent 65%);
+}
+.victory > button {
+  margin: 14px auto;
+}
+.coronation {
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin: 26px auto 36px;
+}
+.coronation img {
+  width: 106px;
+  aspect-ratio: 1;
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 0 30px #f4ba4a80;
+}
+.coronation svg {
+  position: absolute;
+  top: -35px;
+  z-index: 2;
+  fill: #d58632;
+  filter: drop-shadow(0 3px 4px #0005);
+  animation: crown 1s ease-out both;
+}
+.coronation i {
+  position: absolute;
+  animation: glint 1.8s 3 alternate;
+  font-style: normal;
+}
+.coronation i:nth-child(odd) {
+  animation-delay: 0.4s;
+}
+.reveal,
+.ult {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 5;
+  pointer-events: none;
+  top: 90%;
+  left: 0;
+  right: 0;
+  animation: depart 2.3s both;
+}
+.reveal span {
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  text-align: center;
+  border-radius: 10px;
+  border: 3px double #fdd887;
+  width: clamp(115px, 14vw, 165px);
+  height: 105px;
+  background: #1a6356;
+  color: #fffbda;
+  font: 700 21px Georgia;
+  box-shadow: 0 6px 12px #0006;
+  animation: turn-tile 1s both;
+}
+.reveal .betrayed {
+  background: #882e3a;
+}
+.reveal span:after {
+  content: '◆';
+  position: absolute;
+  inset: 0;
+  background: #392440;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: #ffce83;
+  animation: unmask 0.95s both;
+}
+.pact-detail {
+  animation: unmask 1s reverse both;
+}
+.ult {
+  width: fit-content;
+  margin: auto;
+  padding: 12px 22px;
+  background: #1d1326;
+  border: 2px solid currentColor;
+  color: var(--aura);
+  border-radius: 60px;
+  box-shadow: 0 0 30px var(--aura);
+  font: 700 19px Georgia;
+  animation-duration: 1.75s;
+}
+.ult0 {
+  --aura: #fa9064;
+}
+.ult1 {
+  --aura: #8be0ff;
+}
+.ult2 {
+  --aura: #ace870;
+}
+.ult3 {
+  --aura: #ceb2ff;
+}
+.ult4 {
+  --aura: #ffcc70;
+}
+.ult5 {
+  --aura: #ff7f9e;
+}
+.ult0 img {
+  animation: impact 0.6s;
+}
+.ult1 img {
+  animation: bounce 0.5s 3;
+}
+.ult2 img {
+  animation: vanish 0.8s;
+}
+.ult3 img {
+  animation: spirit 1.45s;
+}
+.ult4 img {
+  animation: coin 1s;
+}
+.ult5 img {
+  animation: rewind 1.4s;
+}
+@keyframes crown {
+  from {
+    transform: translateY(-80px) rotate(-28deg);
+    opacity: 0;
+  }
+  70% {
+    transform: translateY(4px) rotate(4deg);
+  }
+}
+@keyframes glint {
+  0% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 1;
+    text-shadow: 0 0 12px #ffce63;
+  }
+}
+@keyframes depart {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes turn-tile {
+  0%,
+  35% {
+    transform: perspective(400px) rotateY(0);
+  }
+  55% {
+    transform: perspective(400px) rotateY(90deg);
+  }
+  100% {
+    transform: perspective(400px) rotateY(0);
+  }
+}
+@keyframes unmask {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes impact {
+  40% {
+    transform: scale(1.7);
+  }
+  60% {
+    transform: translateY(7px);
+  }
+}
+@keyframes bounce {
+  50% {
+    transform: translateY(-16px) scale(0.9, 1.1);
+  }
+}
+@keyframes vanish {
+  50% {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+  51% {
+    transform: translateX(-60px);
+    opacity: 0;
+  }
+}
+@keyframes spirit {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(8px);
+  }
+}
+@keyframes rewind {
+  from {
+    transform: rotate(-360deg);
+  }
+}
+@media (max-width: 840px) {
+  .lab .box {
+    padding: 12px;
+  }
+  .lab fieldset {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 600px) {
+  .sound > section {
+    position: fixed;
+    top: 94px;
+    right: 12px;
+  }
+  .lab .editor {
+    max-width: 84vw;
+    overflow: auto;
+  }
+  .tutorial .relics {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal span:after {
+    display: none;
+  }
+  .reveal,
+  .ult {
+    position: static;
+    padding: 3px;
+    box-shadow: none;
+  }
+  .reveal span {
+    height: auto;
+    width: auto;
+    font-size: 14px;
+    padding: 6px;
+  }
+  .story {
+    flex-wrap: wrap;
+  }
+}
+.watch {
+  margin: 18px auto 10px;
+}

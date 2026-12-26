@@ -1,0 +1,130 @@
+.players details[open] .playerInfo {
+  width: min(340px, 92vw);
+  max-height: min(68svh, 630px);
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 14px 16px;
+  color: #f8eaca;
+  background: radial-gradient(ellipse at top left, #214a43, #112e2c 65%);
+  border: 3px double #c89851;
+  box-shadow:
+    0 12px 30px #040909bb,
+    inset 0 0 20px #021d18;
+  border-radius: 12px;
+  font: 13px/1.35 system-ui;
+  animation: open 0.15s ease-out;
+}
+.profile-title,
+.profile-resources,
+.profile-resources span,
+.profile-item,
+.playerInfo dl > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.profile-title,
+.profile-resources,
+.playerInfo dl > div {
+  justify-content: space-between;
+}
+.profile-title h3 {
+  font-size: 23px;
+}
+.profile-title button {
+  background: transparent;
+  box-shadow: none;
+  padding: 5px;
+  border-color: #dbb97866;
+}
+.profile-resources {
+  margin: 9px 0 13px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.profile-resources span {
+  gap: 4px;
+}
+.profile-resources span:first-child {
+  color: var(--gold);
+  font-weight: bold;
+}
+.profile-resources .ducat {
+  width: 18px;
+}
+.playerInfo dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+}
+.playerInfo dl > div {
+  background: #031a1966;
+  border-radius: 6px;
+  padding: 5px 7px;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.playerInfo dd {
+  margin: 0;
+  color: var(--gold);
+  font: 700 17px var(--title);
+}
+.playerInfo dd small {
+  font-size: 11px;
+}
+.playerInfo h4 {
+  margin: 13px 0 6px;
+  padding-top: 9px;
+  border-top: 1px solid var(--hair);
+  font: 700 16px var(--title);
+  color: var(--gold);
+}
+.playerInfo p {
+  margin: 5px 0;
+  line-height: 1.45;
+}
+.profile-item {
+  margin: 7px 0;
+  gap: 11px;
+}
+.profile-item .card {
+  width: 39px;
+  flex: none;
+}
+.profile-item .face {
+  border-radius: 4px;
+}
+.profile-item small {
+  display: block;
+  color: #bce5d2;
+}
+.playerInfo footer {
+  font-size: 12px;
+  border-top: 1px solid var(--hair);
+  margin-top: 11px;
+  padding-top: 8px;
+  color: #decfab;
+}
+.playerInfo footer b {
+  color: #ffe49e;
+}
+@media (min-width: 781px) and (max-width: 980px) {
+  .players details[open] .playerInfo {
+    max-height: 57svh;
+  }
+  .players details:nth-child(3n) .playerInfo {
+    right: 0;
+    left: auto;
+  }
+  .players details:nth-child(3n + 1) .playerInfo {
+    right: auto;
+    left: 0;
+  }
+}
+@media (max-width: 780px) {
+  .players details[open] .playerInfo {
+    width: 90vw;
+    max-height: 76svh;
+  }
+}

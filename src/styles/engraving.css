@@ -1,0 +1,191 @@
+:root {
+  --slate: #17232d;
+  --ivory: #f4ecd9;
+  --gold: #ebc276;
+  --rim: #ae8b53;
+  --soft: #d3d4ca;
+}
+body {
+  background:
+    radial-gradient(ellipse at -10% 27%, #ccd9dc33, transparent 42%),
+    radial-gradient(ellipse at 115% 50%, #b1c6c735, transparent 48%),
+    repeating-linear-gradient(123deg, #fff1ce06 0 1px, transparent 1px 5px),
+    var(--slate);
+}
+header,
+.game-tools,
+.lobby .setup,
+.waiting.box,
+.game-tools .box,
+.table .rail.box {
+  background: linear-gradient(125deg, #2c404c, #17232d 68%);
+  box-shadow:
+    inset 0 0 0 3px #101c24,
+    inset 0 0 0 4px #ebc27642,
+    var(--shade);
+}
+.lobby {
+  margin-top: 14px;
+}
+.lobby h1 {
+  font-size: clamp(42px, 6vw, 76px);
+  color: var(--ivory);
+  text-shadow:
+    0 2px #876032,
+    0 6px 12px #0007;
+}
+.ornament:before,
+.ornament:after {
+  width: 8%;
+}
+.ornament {
+  padding-top: 66px;
+  background: center top/240px 63px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 64'%3E%3Cdefs%3E%3Cpattern id='a' width='4' height='4' patternUnits='userSpaceOnUse'%3E%3Cpath stroke='%23ebc276' opacity='.55' d='M0 4L4 0'/%3E%3C/pattern%3E%3C/defs%3E%3Cg stroke='%23ebc276' fill='url(%23a)'%3E%3Cpath d='M4 58L43 54 62 47V31H59L69 16 79 31H76V41H90V25H87L96 11 105 25H102V31H111V18H108L120 2 132 18H129V31H138V25H135L144 11 153 25H150V41H164V31H161L171 16 181 31H178V47L197 54 236 58H128V48Q120 35 112 48V58Z'/%3E%3Cpath fill='none' d='M30 62H210M69 34V41M96 27V36M120 21V30M144 27V36M171 34V41M15 49H47M193 49H225M28 45H54M186 45H212'/%3E%3C/g%3E%3C/svg%3E");
+}
+button.gold,
+.table .board-switch button[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--slate);
+  border: 1px solid #ffe4a8;
+  font-weight: 750;
+}
+.launch {
+  padding: 12px 22px;
+  min-height: 48px;
+}
+button,
+.hero,
+summary {
+  transition:
+    background-color 120ms,
+    border-color 120ms,
+    transform 120ms;
+}
+:is(button, summary, a, select, input):focus-visible {
+  outline: 3px solid var(--ivory);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--slate);
+}
+.table .players summary small {
+  display: inline-block;
+  color: var(--gold);
+  font-weight: bold;
+}
+.table .players summary > span > b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.table .decision h2 {
+  color: var(--ivory);
+}
+.table-menu code,
+.waiting strong {
+  overflow-wrap: anywhere;
+}
+.table-menu .box {
+  max-width: 90vw;
+}
+@media (max-width: 780px) {
+  :is(button, summary, select, input, nav a),
+  .game-tools :is(button, summary, select),
+  .table .choice {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .game-tools .round {
+    order: -1;
+    flex: 1 0 100%;
+  }
+  .game-tools .round h3 {
+    justify-content: center;
+  }
+  .game-tools .round h3 small {
+    display: inline;
+    color: var(--ivory);
+  }
+  .game-tools nav {
+    flex-wrap: wrap;
+  }
+  .table .players summary > span {
+    min-width: 0;
+  }
+  .table .players summary small {
+    font-size: 11px;
+  }
+  .table .felt .choices {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .table .felt .choices button {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .lobby .hero {
+    min-width: 0;
+  }
+  .lobby .roster {
+    margin-top: 15px;
+  }
+  .lobby .launch {
+    max-width: 100%;
+    padding-inline: 10px;
+  }
+  .game-tools .journal .box {
+    position: fixed;
+    top: 104px;
+    right: 4vw;
+    max-height: 70svh;
+    overflow: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .table .story,
+  .table .story .effect,
+  .table .counts b,
+  .table .players .deciding .portrait,
+  .table .choices .choice {
+    animation-duration: calc(240ms * var(--pace));
+  }
+  .table .hero,
+  .table .choice[aria-pressed],
+  .hero[aria-pressed='true'] {
+    transition-duration: 120ms;
+  }
+}
+.waiting strong {
+  display: block;
+  max-width: 100%;
+  font-size: clamp(16px, 3vw, 26px);
+  letter-spacing: 0.04em;
+}
+
+/* Keep the personal sheet on light parchment, including its outer edges. */
+.table .mat.box {
+  background: radial-gradient(ellipse at 40% 40%, #fff0c8, #e9cd98);
+  box-shadow:
+    inset 0 0 0 2px #f1c781,
+    inset 0 0 0 4px #84613c,
+    0 5px #22140f,
+    var(--shade);
+}
+.table .mat .slot {
+  background: #ebd1a2;
+  color: #482914;
+}
+.table .mat .legend {
+  background: #362218;
+}
+.table .mat summary:focus-visible {
+  outline-color: var(--slate);
+  box-shadow: none;
+}
