@@ -152,10 +152,9 @@ Chaque pull request, y compris depuis un fork, et chaque envoi sur `main` lancen
 - `npm test` compile le projet puis vérifie le moteur, le plateau simulé, les sauvegardes, les vues privées et les routes HTTP en mémoire. Les tests incluent 50 × 24 combinaisons défi–équipement, la reprise de six sessions après cinq heures simulées et les choix simultanés du pacte. Ils ne couvrent pas tous les enchaînements possibles ni le rendu du navigateur.
 - `node scripts/lan-tabs.mjs` vérifie dans un seul profil Chrome la reprise de deux sièges LAN et mesure le contraste du panneau personnel. Les captures bureau et mobile sont enregistrées dans `resultats/visuel/onglets` ou dans le dossier passé en argument.
 - `node scripts/visuel.mjs` lance Chrome avec Playwright dans un profil temporaire. Le script utilise le module `playwright-core` installé par npm ci et le binaire `/opt/google/chrome/chrome` (modifiable par `CHROME_BIN`). Il contrôle les six ultimes, les quatre pactes et six contextes isolés sur un serveur de test temporaire, dont une tablette tactile simulée. Il enregistre les captures et mesures dans `resultats/visuel/`. Avec `--watch`, il recommence après chaque compilation pendant quinze minutes au maximum. Les mains et les ressources des parties de démonstration sont imposées pour tester l’encombrement et ne servent pas à mesurer l’équilibrage.
-- `node simulate.js 300` recalcule les CSV du dossier `resultats/v18`. Les archives `resultats/v17` conservent les essais à 5 or. Les tests de référence utilisent la série à 300 parties par taille.
+- `node simulate.js 300` recalcule les CSV du dossier `resultats/v18`. Les tests de référence utilisent la série à 300 parties par taille.
 - `npm run test:profils` contrôle les trois niveaux à chaque taille. `npm run test:complet` enchaîne les tests, 720 parties de robots et les contrôles Chrome du plateau et des statistiques (historique, stockage et reprise).
-- Les CSV et le rapport V18 initiaux précèdent la correction de la Rancune. Le contrôle de référence est [rancune.json](tests/rancune.json). Après validation d’un changement de règles, comparer cette copie à la sortie locale de `node scripts/reference.mjs` dans `resultats/v18`.
-- [Kanban](Kanban.html).
+- Le contrôle de référence de la Rancune est [rancune.json](tests/rancune.json). Après validation d’un changement de règles, comparer cette copie à la sortie locale de `node scripts/reference.mjs` dans `resultats/v18`.
 
 ## Refaire une partie solo
 

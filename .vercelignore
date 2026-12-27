@@ -24,7 +24,6 @@ tests/
 test.js
 *.sh
 *.md
-Kanban.html
 livraison/github.txt
 livraison/vercel.txt
 scripts/prepare.mjs

@@ -1429,17 +1429,6 @@ test('Partie complète et reproductible avec six sessions humaines indépendante
   assert.equal(winners.size, 1)
   check(room.g)
 })
-test('Kanban complet, une colonne initiale par tâche', () => {
-  const script = fs
-    .readFileSync(__dirname + '/Kanban.html', 'utf8')
-    .split('<script>')[1]
-    .split('try{let old')[0]
-  const { tasks, states } = require('node:vm').runInNewContext(
-    script + ';({tasks,states})',
-  )
-  assert.equal(tasks.length, states.length)
-  assert.ok(tasks.every((row) => Array.isArray(row) && row.length === 4))
-})
 test('Salon avant départ • libérer un invité déconnecté exige le siège hôte', () => {
   const { key, code } = api({ op: 'create', hero: 0, n: 3, humans: 3 }, 1000)
   const guest = api({ op: 'join', hero: 1, code }, 1000)

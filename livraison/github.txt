@@ -6,7 +6,6 @@ Cartes.html
 DEPENDANCES.md
 Deploiement-Vercel.md
 Jouer.sh
-Kanban.html
 LICENSE.txt
 NOTICE.md
 README.md
