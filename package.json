@@ -10,7 +10,7 @@
     "build": "tsc --noEmit && node scripts/build.mjs",
     "start": "node server.js",
     "dev": "node scripts/build.mjs --watch",
-    "test": "npm run build && node test.js && node tests/board.mjs && node tests/react.mjs && npm run test:cloud",
+    "test": "npm run build && node test.js && node tests/statistics.mjs && node tests/board.mjs && node tests/react.mjs && npm run test:cloud",
     "simulate": "node simulate.js 300",
     "test:visuel": "npm run build && node scripts/visuel.mjs",
     "test:profils": "node scripts/profils.mjs",

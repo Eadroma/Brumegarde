@@ -14,7 +14,15 @@ import { useTableMotion } from './useTableMotion'
 import { PlayedAction } from './ActionArt'
 import { labels } from './phases'
 
-function Victory({ v, home }: { v: View; home: () => void }) {
+function Victory({
+  v,
+  home,
+  stats,
+}: {
+  stats: () => void
+  v: View
+  home: () => void
+}) {
   const winner = v.ps[v.winner!]
   return (
     <section className="victory">
@@ -83,6 +91,9 @@ function Victory({ v, home }: { v: View; home: () => void }) {
         >
           Détails JSON
         </button>
+        <button className="open-history" onClick={stats}>
+          Statistiques
+        </button>
         <button className="gold" onClick={home}>
           Nouvelle partie
         </button>
@@ -91,7 +102,15 @@ function Victory({ v, home }: { v: View; home: () => void }) {
     </section>
   )
 }
-export function Board({ table: t, v }: { table: Table; v: View }) {
+export function Board({
+  table: t,
+  v,
+  stats,
+}: {
+  stats: () => void
+  table: Table
+  v: View
+}) {
   const [panel, setPanel] = useState('jeu')
   const speed = t.session ? 1 : t.speed
   const surface = useTableMotion(v, speed)
@@ -196,7 +215,7 @@ export function Board({ table: t, v }: { table: Table; v: View }) {
             <Territories {...props} />
             <Feedback v={v} />
             {v.winner != null ? (
-              <Victory v={v} home={t.home} />
+              <Victory stats={stats} v={v} home={t.home} />
             ) : (
               <>
                 <section className="arena" data-move={v.move?.kind}>

@@ -2,6 +2,7 @@ Cartes.html
 LICENSE.txt
 Regles.html
 THIRD-PARTY.txt
+apple-touch-icon.png
 cartes/table/tapis.png
 cartes/table/territoires.png
 cartes/v16/a0.jpg
@@ -151,4 +152,6 @@ cartes/v18/plateau-4.svg
 dist/app.css
 dist/app.js
 dist/lab.js
+favicon.ico
+favicon.svg
 index.html

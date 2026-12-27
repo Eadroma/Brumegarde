@@ -48,7 +48,12 @@ export function newSolo(
 }
 export function stale(g: GameState) {
   const existing = load<GameState>('solo')
-  return existing && (existing.started !== g.started || existing.rev !== g.rev)
+  return (
+    existing &&
+    (existing.matchId !== g.matchId ||
+      existing.started !== g.started ||
+      existing.rev !== g.rev)
+  )
 }
 export function download(file: string, content: string) {
   const a = document.createElement('a')

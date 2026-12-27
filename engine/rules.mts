@@ -134,6 +134,13 @@ export function create(
     variant,
     version: 18,
     rust: {},
+    // Identifiant public indépendant de la graine et des titres d’accès.
+    // getRandomValues fonctionne aussi en HTTP sur le réseau local.
+    matchId: humans
+      ? Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+          b.toString(16).padStart(2, '0'),
+        ).join('')
+      : undefined,
     started: humans ? Date.now() : null,
     prices: { ...tariffs, ...prices },
     styles,
@@ -1307,6 +1314,7 @@ export function view(g: GameState, i: number): View {
   const f = g.phase,
     opts = choices(g, i)
   return {
+    matchId: g.matchId,
     started: g.started,
     humans: g.humans,
     variant: g.variant,

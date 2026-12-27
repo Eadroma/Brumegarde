@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { ChartColumn, BookOpen, Crown, Layers, House } from 'lucide-react'
 import { Lobby } from './Lobby'
 import { Board } from './board/Board'
+import { History } from './statistics/History'
 import { Statistics } from './statistics/Statistics'
 import { useTable } from './session/useTable'
 import './styles/base.css'
@@ -22,7 +23,13 @@ import './styles/engraving.css'
 
 function App() {
   const table = useTable()
-  const [lab, show] = useState(false)
+  const [lab, setLab] = useState(false)
+  const [simulation, simulate] = useState(false)
+  function show(value: boolean) {
+    simulate(false)
+    setLab(value)
+    window.scrollTo?.(0, 0)
+  }
   const playing = !!table.view || !!table.session
   return (
     <>
@@ -48,7 +55,11 @@ function App() {
               <button aria-pressed={!lab} onClick={() => show(false)}>
                 {playing ? 'Ma table' : 'Salon'}
               </button>
-              <button aria-pressed={lab} onClick={() => show(true)}>
+              <button
+                className="open-history"
+                aria-pressed={lab && !simulation}
+                onClick={() => show(true)}
+              >
                 <ChartColumn size={16} /> Statistiques
               </button>
               <a href="./Cartes.html" target="_blank" rel="noreferrer">
@@ -69,12 +80,20 @@ function App() {
       )}
       <div hidden={lab}>
         {table.view ? (
-          <Board table={table} v={table.view} />
+          <Board stats={() => show(true)} table={table} v={table.view} />
         ) : (
           <Lobby table={table} />
         )}
       </div>
-      <div hidden={!lab}>
+      {lab && !simulation && (
+        <History
+          initial={!table.isSolo && playing ? 'Réseau' : 'Solo'}
+          back={() => show(false)}
+          playing={playing}
+          lab={() => simulate(true)}
+        />
+      )}
+      <div hidden={!lab || !simulation}>
         <Statistics />
       </div>
     </>

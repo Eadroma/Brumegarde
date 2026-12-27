@@ -1,8 +1,9 @@
+import { completeReplay } from './results.mts'
 import type { View } from '../../game'
 import { load, save } from '../session/storage'
 
 export function matchId(v: View) {
-  return [v.started, ...v.ps.map((p) => p.h)].join('-')
+  return v.matchId ?? [v.started, ...v.ps.map((p) => p.h)].join('-')
 }
 export function summarize(v: View) {
   const frames = v.timeline ?? []
@@ -37,6 +38,7 @@ export function summarize(v: View) {
     .sort((a, b) => b.seconds - a.seconds)
   return {
     id: matchId(v),
+    frameCount: frames.length,
     date: v.started!,
     players: v.ps.map((p) => p.h),
     humans: v.humans ?? 1,
@@ -55,11 +57,27 @@ export function summarize(v: View) {
 }
 export type RecordSummary = ReturnType<typeof summarize>
 export function archive(v: View) {
-  if (!v.started || v.me < 0 || v.winner == null || !v.metrics) return true
+  if (
+    !completeReplay(v) ||
+    !v.started ||
+    v.me < 0 ||
+    v.winner == null ||
+    !v.metrics
+  )
+    return true
   const row = summarize(v)
   const index = load<string[]>('records') ?? []
-  if (index.includes(row.id)) return true
-  if (!save('match-' + row.id, row) || !save('records', [row.id, ...index]))
+  const known = index.includes(row.id)
+  // Les anciennes fiches sans frameCount ont pu être créées avant pagination.
+  if (
+    known &&
+    load<RecordSummary>('match-' + row.id)?.frameCount === row.frameCount
+  )
+    return true
+  if (
+    !save('match-' + row.id, row) ||
+    (!known && !save('records', [row.id, ...index]))
+  )
     return false
   window.dispatchEvent(new Event('brume-record'))
   return true

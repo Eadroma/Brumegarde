@@ -13,6 +13,7 @@ Regles.html
 Relancer.sh
 THIRD-PARTY.txt
 api/table.mjs
+apple-touch-icon.png
 cartes/table/tapis.png
 cartes/table/territoires.png
 cartes/v16/a0.jpg
@@ -179,6 +180,8 @@ engine/strategy.mts
 engine/table.mts
 engine/trade.mts
 engine/variants.mts
+favicon.ico
+favicon.svg
 game.d.ts
 game.js
 index.html
@@ -197,6 +200,7 @@ scripts/reference.mjs
 scripts/scenes.mjs
 scripts/secure-browser.mjs
 scripts/six.mjs
+scripts/statistics.mjs
 scripts/visuel.mjs
 server.js
 simulate.js
@@ -227,9 +231,12 @@ src/session/storage.ts
 src/session/useTable.ts
 src/statistics/Analysis.tsx
 src/statistics/Editor.tsx
+src/statistics/History.tsx
 src/statistics/Notebook.tsx
 src/statistics/Statistics.tsx
+src/statistics/database.ts
 src/statistics/records.ts
+src/statistics/results.mts
 src/statistics/useSimulations.ts
 src/statistics/worker.ts
 src/styles/base.css
@@ -237,6 +244,7 @@ src/styles/board.css
 src/styles/cards.css
 src/styles/council.css
 src/styles/engraving.css
+src/styles/history.css
 src/styles/experience.css
 src/styles/lab.css
 src/styles/motion.css
@@ -249,6 +257,7 @@ tests/board.mjs
 tests/cloud.mjs
 tests/rancune.json
 tests/react.mjs
+tests/statistics.mjs
 tests/relaunch.sh
 tests/shared.mjs
 tsconfig.json

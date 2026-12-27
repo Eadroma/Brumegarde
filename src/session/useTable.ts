@@ -1,3 +1,5 @@
+import { completeReplay, finalResult } from '../statistics/results.mts'
+import { writeResult } from '../statistics/database'
 import { archive } from '../statistics/records'
 import { useEffect, useRef, useState } from 'react'
 import * as Game from '../../game'
@@ -127,15 +129,17 @@ export function useTable() {
   const controller = useRef<AbortController | null>(null)
   const poll = useRef<number | undefined>(undefined)
   useEffect(() => {
-    if (
-      view?.winner != null &&
-      view.timeline?.length &&
-      !save('replay', view.timeline)
-    )
+    if (!view || !completeReplay(view)) return
+    if (!save('replay', view.timeline))
       setError(
         'Stockage local plein. La relecture reste disponible sur cet écran.',
       )
-    if (view && !archive(view))
+    const row = finalResult(view, solo.current ? 'Solo' : 'Réseau')
+    if (row)
+      void writeResult(row).catch(() =>
+        setError('Statistiques non enregistrées. Stockage local indisponible.'),
+      )
+    if (!archive(view))
       setError('Carnet non enregistré. Vérifie le stockage local.')
   }, [view])
   function cancel() {
@@ -315,7 +319,7 @@ export function useTable() {
       if (result.frames && result.view?.phase === 'won') {
         clearTimeout(id)
         // Show the winner immediately, even if loading the full replay fails.
-        setView(result.view)
+        setView({ ...result.view, timeline: undefined })
         setBusy(false)
         const frames: NonNullable<Game.View['timeline']> = []
         while (frames.length < result.frames) {
@@ -351,6 +355,8 @@ export function useTable() {
       if (nextView)
         setView((old) =>
           old?.rev === nextView.rev &&
+          old.matchId === nextView.matchId &&
+          old.started === nextView.started &&
           old.timeline?.length === nextView.timeline?.length &&
           old.ps.every((p, i) => p.bot === nextView.ps[i].bot)
             ? old
@@ -422,6 +428,7 @@ export function useTable() {
     canRestore: !view && !session && !!savedSeat(),
     restore,
     choose,
+    isSolo: !!solo.current,
     seed: solo.current?.initial,
   }
 }

@@ -140,6 +140,9 @@ async function handler(req, res) {
       if (
         ![
           '/index.html',
+          '/favicon.svg',
+          '/favicon.ico',
+          '/apple-touch-icon.png',
           '/LICENSE.txt',
           '/THIRD-PARTY.txt',
           '/cartes/table/tapis.png',
@@ -160,19 +163,21 @@ async function handler(req, res) {
       return send(
         200,
         fs.readFileSync(__dirname + path),
-        path.endsWith('.svg')
-          ? 'image/svg+xml'
-          : path.endsWith('.png')
-            ? 'image/png'
-            : path.endsWith('.jpg')
-              ? 'image/jpeg'
-              : path.endsWith('.html')
-                ? 'text/html'
-                : path.endsWith('.txt')
-                  ? 'text/plain'
-                  : path.endsWith('.css')
-                    ? 'text/css'
-                    : 'text/javascript',
+        path.endsWith('.ico')
+          ? 'image/x-icon'
+          : path.endsWith('.svg')
+            ? 'image/svg+xml'
+            : path.endsWith('.png')
+              ? 'image/png'
+              : path.endsWith('.jpg')
+                ? 'image/jpeg'
+                : path.endsWith('.html')
+                  ? 'text/html'
+                  : path.endsWith('.txt')
+                    ? 'text/plain'
+                    : path.endsWith('.css')
+                      ? 'text/css'
+                      : 'text/javascript',
       )
     }
     valid(

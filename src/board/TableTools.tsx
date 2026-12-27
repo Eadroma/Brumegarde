@@ -92,7 +92,7 @@ export function TableTools({
           <button onClick={t.home}>
             <House size={16} /> Accueil
           </button>
-          <button onClick={lab}>
+          <button className="open-history" onClick={lab}>
             <ChartColumn size={16} /> Statistiques
           </button>
           <a href="./Cartes.html" target="_blank" rel="noreferrer">

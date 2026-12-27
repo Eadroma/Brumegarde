@@ -60,9 +60,17 @@ Ouvre la chronique en jeu pour enregistrer des notes privées et numéroter la m
 
 Le carnet suit l’or, le total des statistiques permanentes et le nombre public de moitiés après chaque tour. Les courbes de durée et les cinq plus longues attentes de 30 secondes ou plus incluent pauses et déconnexions. Les anciennes sauvegardes peuvent manquer de mesures. Les parties de même taille sont comparées à la série sélectionnée, sans corriger les différences de profils, de prix ou de variantes. Les alertes sur les cartes peu jouées ou associées aux victoires proviennent des simulations et restent exploratoires.
 
+## Statistiques personnelles
+
+Depuis le salon, le menu de la table ou la victoire, choisis **Statistiques**. Le retour conserve la partie. Solo et Réseau séparent les bilans de ce navigateur. Tous les sièges comptent, robots compris. La moyenne porte sur les parties terminées avec une relecture complète, de la création de la partie à la victoire, pauses et déconnexions incluses. Le moteur arrondit chaque durée à la seconde. La date affichée est celle du début. Aucune estimation à partir des anciens carnets.
+
+Les quatre actions principales comprennent les défis révélés, même sans partenaire. La liste des cartes Action compte les cartes jouées, défenses et Rancune révélée comprises. Un défi est tenté à la dernière validation des dés et réussi si le total dépasse le seuil, indépendamment du partage du butin. Un duo compte une fois. Les cinq défis légendaires sont regroupés sous « Boss ». Une absence de tentative ne donne aucun taux.
+
+Les bilans restent dans IndexedDB sur cet appareil jusqu’à effacement ou éviction par le navigateur. Tous les utilisateurs du même profil peuvent les consulter. **Effacer les statistiques des deux modes** conserve le carnet séparé, les notes, les relectures et les sauvegardes. Une clé par bilan effacé reste dans IndexedDB pour éviter sa réapparition à la reprise. Elle comprend le mode et un identifiant public aléatoire ou, pour une ancienne partie, son instant de début. Une partie abandonnée, observée, simulée ou dont la relecture est incomplète ne produit pas de bilan.
+
 ## Simuler depuis l’onglet Statistiques
 
-Ouvre le jeu et choisis **Statistiques** en haut de page. Les simulations fonctionnent aussi en ouvrant directement index.html. En réseau, redémarre le serveur après la mise à jour pour servir les nouveaux scripts. Le calcul se fait dans le navigateur, sans modifier la partie jouée. Si une table est ouverte, elle continue pendant les essais et peut attendre ta réponse.
+Ouvre le jeu et choisis **Statistiques** puis **Laboratoire et carnet**. Les simulations fonctionnent aussi en ouvrant directement index.html. En réseau, redémarre le serveur après la mise à jour pour servir les nouveaux scripts. Le calcul se fait dans le navigateur, sans modifier la partie jouée. Si une table est ouverte, elle continue pendant les essais et peut attendre ta réponse.
 
 1. Choisis 3 à 6 joueurs et entre 1 et 10 000 parties par version. Un multiple de 6 équilibre les présences de chaque personnage dans les scénarios ordinaires.
 2. Sélectionne les profils, la première graine et les prix. Les trois profils « table » appliquent les nouveaux niveaux à tous les sièges. Le profil mixte conserve les stratégies de référence. Tous les profils appliquent la nouvelle fenêtre de la Rancune. Lance la série. La pause permet de reprendre. Arrêter conserve les parties calculées.

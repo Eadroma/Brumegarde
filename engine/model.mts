@@ -77,6 +77,7 @@ export interface Metrics {
 }
 
 export interface View {
+  matchId?: string
   started?: number | null
   humans?: number
   timeline?: import('./history.mts').Frame[]
@@ -138,6 +139,7 @@ export interface GameState {
   memory?: number[][]
   encounters?: number[][]
   ps: Seat[]
+  matchId?: string
   started: number | null
   variant?: Variant
   neutral?: boolean

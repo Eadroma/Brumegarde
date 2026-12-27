@@ -1,3 +1,4 @@
+import { trackReplay } from './database'
 import { useState, useEffect } from 'react'
 import { heroes, actions, type View } from '../../game'
 import type { Report } from '../../engine/simulation.mts'
@@ -33,6 +34,13 @@ export function Notes({ id, round }: { id: string; round: number }) {
   )
 }
 export function LiveNotes({ v }: { v: View }) {
+  useEffect(() => {
+    trackReplay(
+      v.me >= 0 && v.phase === 'won' && !v.timeline && v.started
+        ? (v.matchId ?? v.started)
+        : undefined,
+    )
+  }, [v])
   return v.me >= 0 && v.started ? (
     <Notes key={matchId(v)} id={matchId(v)} round={v.round} />
   ) : null

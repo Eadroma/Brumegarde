@@ -4,6 +4,7 @@ LICENSE.txt
 Regles.html
 THIRD-PARTY.txt
 api/table.mjs
+apple-touch-icon.png
 cartes/table/tapis.png
 cartes/table/territoires.png
 cartes/v16/a0.jpg
@@ -169,6 +170,8 @@ engine/strategy.mts
 engine/table.mts
 engine/trade.mts
 engine/variants.mts
+favicon.ico
+favicon.svg
 game.d.ts
 game.js
 index.html
@@ -204,9 +207,12 @@ src/session/storage.ts
 src/session/useTable.ts
 src/statistics/Analysis.tsx
 src/statistics/Editor.tsx
+src/statistics/History.tsx
 src/statistics/Notebook.tsx
 src/statistics/Statistics.tsx
+src/statistics/database.ts
 src/statistics/records.ts
+src/statistics/results.mts
 src/statistics/useSimulations.ts
 src/statistics/worker.ts
 src/styles/base.css
@@ -214,6 +220,7 @@ src/styles/board.css
 src/styles/cards.css
 src/styles/council.css
 src/styles/engraving.css
+src/styles/history.css
 src/styles/experience.css
 src/styles/lab.css
 src/styles/motion.css
