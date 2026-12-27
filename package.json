@@ -17,7 +17,7 @@
     "simulate": "node simulate.js 300",
     "test:visuel": "npm run build && node scripts/visuel.mjs",
     "test:profils": "node scripts/profils.mjs",
-    "test:complet": "npm test && npm run test:profils && node scripts/visuel.mjs && node scripts/statistics.mjs",
+    "test:complet": "npm test && npm run test:profils && node scripts/visuel.mjs && node scripts/statistics.mjs && node scripts/lan-tabs.mjs",
     "build:public": "npm run typecheck && node scripts/build.mjs --public && node scripts/public.mjs",
     "test:cloud": "node --test tests/cloud.mjs"
   },

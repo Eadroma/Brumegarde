@@ -6,8 +6,10 @@ for (const plan of ['table découverte', 'table normale', 'table experte'])
     const runs = Number(process.argv[2] ?? 60)
     for (let i = 0; i < runs; i++) {
       const g = run(n, i, {}, plan)
-      if (g.winner < 0) fail++
-      else rounds += g.rounds
+      if (g.winner < 0) {
+        fail++
+        console.error(plan, n, 'graine', i)
+      } else rounds += g.rounds
     }
     console.log(
       plan,

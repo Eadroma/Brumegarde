@@ -121,13 +121,23 @@ Vous pouvez négocier de vive voix à tout moment. L’interface exécute les tr
 
 ## Développement
 
-Le dossier dist contient la version compilée pour jouer directement. Pour modifier le jeu, utilise Node.js 22.18 ou ultérieur depuis le dossier Brumegarde.
+La compilation crée le dossier `dist/`, absent du dépôt. Pour modifier le jeu, utilise Node.js 22.18 ou ultérieur depuis le dossier Brumegarde.
 
 ```bash
 npm ci
 npm test
 npm start
 ```
+
+### Contribuer
+
+Chaque pull request, y compris depuis un fork, et chaque envoi sur `main` lancent deux contrôles Ubuntu indépendants. La CI utilise Node.js 24.24.0, `npm ci --include=dev --ignore-scripts --no-audit` et Chrome. Pour reproduire les parcours navigateur sous Linux, définis `CHROME_BIN` avec le chemin de Chrome ou Chromium.
+
+- **Jeu** — lance `npm run format:check` (Prettier), `npm run lint` (syntaxe JavaScript), `npm run test:complet` puis `bash tests/relaunch.sh`. Le build inclut `npm run typecheck` avec TypeScript strict et détection des paramètres et variables inutilisés.
+- **Public** — depuis un clone neuf, lance `node tests/delivery.mjs`, `npm run build:public` puis `node scripts/secure-browser.mjs`. La CI compare aussi le dossier public avec celui compilé dans une copie Vercel isolée. Aucun service distant ni secret de jeu requis.
+- Après ajout ou suppression de fichiers, mets à jour `livraison/github.txt` selon les fichiers indexés par Git. Vérifie séparément `.vercelignore`, `livraison/vercel.txt` et `livraison/public.txt`. Seuls les fichiers destinés au navigateur doivent entrer dans ce dernier lot. Ne versionne ni sauvegardes ni originaux privés.
+
+### Développement local
 
 - `npm run dev` recompile le client à chaque modification. Actualise le navigateur après chaque compilation. Relance le serveur après un changement du moteur partagé. Termine par `npm run build` pour reconstruire la version optimisée.
 - `src/main.tsx` compose les écrans React. Le dossier `src/board` regroupe plateau, décisions, joueurs et animation des événements. Les cartes et la loupe sont dans `src/components`.
@@ -143,7 +153,7 @@ npm start
 - `node scripts/lan-tabs.mjs` vérifie dans un seul profil Chrome la reprise de deux sièges LAN et mesure le contraste du panneau personnel. Les captures bureau et mobile sont enregistrées dans `resultats/visuel/onglets` ou dans le dossier passé en argument.
 - `node scripts/visuel.mjs` lance Chrome avec Playwright dans un profil temporaire. Le script utilise le module `playwright-core` installé par npm ci et le binaire `/opt/google/chrome/chrome` (modifiable par `CHROME_BIN`). Il contrôle les six ultimes, les quatre pactes et six contextes isolés sur un serveur de test temporaire, dont une tablette tactile simulée. Il enregistre les captures et mesures dans `resultats/visuel/`. Avec `--watch`, il recommence après chaque compilation pendant quinze minutes au maximum. Les mains et les ressources des parties de démonstration sont imposées pour tester l’encombrement et ne servent pas à mesurer l’équilibrage.
 - `node simulate.js 300` recalcule les CSV du dossier `resultats/v18`. Les archives `resultats/v17` conservent les essais à 5 or. Les tests de référence utilisent la série à 300 parties par taille.
-- `npm run test:profils` contrôle les trois niveaux à chaque taille. `npm run test:complet` enchaîne les tests, les séries de robots et les contrôles Chrome.
+- `npm run test:profils` contrôle les trois niveaux à chaque taille. `npm run test:complet` enchaîne les tests, 720 parties de robots et les contrôles Chrome du plateau et des statistiques (historique, stockage et reprise).
 - Les CSV et le rapport V18 initiaux précèdent la correction de la Rancune. Le contrôle de référence est [rancune.json](tests/rancune.json). Après validation d’un changement de règles, comparer cette copie à la sortie locale de `node scripts/reference.mjs` dans `resultats/v18`.
 - [Kanban](Kanban.html).
 

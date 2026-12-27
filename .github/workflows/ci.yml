@@ -45,5 +45,12 @@ jobs:
         run: |
           node tests/delivery.mjs
           npm run build:public
+          node scripts/prepare.mjs vercel "$RUNNER_TEMP/vercel"
+          (
+            cd "$RUNNER_TEMP/vercel"
+            npm ci --include=dev --ignore-scripts --no-audit
+            npm run build:public
+          )
+          diff -qr public "$RUNNER_TEMP/vercel/public"
           node scripts/secure-browser.mjs
       - run: git diff --exit-code HEAD

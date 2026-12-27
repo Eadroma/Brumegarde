@@ -202,6 +202,7 @@ async function run() {
     await snap('couronnement')
     await click('.table-menu summary')
     await click('.table-menu button:nth-of-type(2)')
+    await page.getByRole('button', { name: 'Laboratoire et carnet' }).click()
     await click('.notebook summary')
     await page.locator('.trend').waitFor()
     await page.screenshot({
