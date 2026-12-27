@@ -80,12 +80,8 @@ async function browserIdentity(): Promise<string> {
   const name = 'brume18-browser'
   const existing = localStorage.getItem(name)
   if (existing) return existing
-  const get = () => {
-    const id = localStorage.getItem(name) || crypto.randomUUID()
-    localStorage.setItem(name, id)
-    return id
-  }
-  if (navigator.locks?.request) return navigator.locks.request(name, get)
+  // Web Locks cannot guarantee that another tab sees the localStorage write.
+  // Read and create the identity in one shared IndexedDB transaction.
   return new Promise((resolve, reject) => {
     const open = indexedDB.open(name, 1)
     open.onupgradeneeded = () => open.result.createObjectStore('identity')
