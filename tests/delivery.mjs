@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import {
+  existsSync,
   mkdtempSync,
   mkdirSync,
   rmSync,
@@ -35,6 +36,25 @@ for (const file of generated) assert.ok(assets.includes(file), file)
 const cwd = process.cwd()
 const temp = mkdtempSync(join(tmpdir(), 'brume-'))
 try {
+  const project = join(temp, 'project')
+  mkdirSync(join(project, 'livraison'), { recursive: true })
+  writeFileSync(join(project, 'livraison/github.txt'), 'livraison/github.txt\n')
+  symlinkSync(project, join(temp, 'back'))
+  symlinkSync(temp, join(temp, 'outside'))
+  const prepare = (dest) =>
+    execFileSync(
+      process.execPath,
+      [join(cwd, 'scripts/prepare.mjs'), 'github', dest],
+      { cwd: project, stdio: 'pipe' },
+    )
+  for (const dest of ['internal', '../back/internal']) {
+    assert.throws(() => prepare(dest), /Choisir un dossier hors projet/)
+    assert.equal(existsSync(join(project, 'internal')), false)
+  }
+  for (const dest of ['../external', '../outside/valid']) {
+    prepare(dest)
+    assert.ok(existsSync(join(project, dest, 'livraison/github.txt')))
+  }
   process.chdir(temp)
   mkdirSync('livraison')
   mkdirSync('out')
