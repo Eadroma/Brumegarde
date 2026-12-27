@@ -1,10 +1,11 @@
+import { executablePath } from './chrome.mjs'
 import { chromium } from 'playwright-core'
 import { endpoint } from '../api/table.mjs'
 import { setup } from '../tests/shared.mjs'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_BIN || '/opt/google/chrome/chrome',
+  executablePath,
 })
 const origin = 'https://table.invalid'
 let state = setup(),
@@ -132,18 +133,19 @@ try {
   )
   await context.close()
   for (const locks of [true, false])
-    for (const mode of ['create', 'join', 'race', 'blocked']) {
-      if (locks && mode === 'blocked') continue
+    for (const mode of ['create', 'join', 'race', 'blocked', 'existing']) {
       state = setup()
       const ctx = await browser.newContext()
       ctx.setDefaultTimeout(10000)
       await ctx.route('**/*', intercept)
       if (!locks)
-        await ctx.addInitScript((blocked) => {
+        await ctx.addInitScript(() => {
           Object.defineProperty(navigator, 'locks', { value: undefined })
-          if (blocked)
-            Object.defineProperty(window, 'indexedDB', { value: undefined })
-        }, mode === 'blocked')
+        })
+      if (mode === 'blocked' || mode === 'existing')
+        await ctx.addInitScript(() => {
+          Object.defineProperty(window, 'indexedDB', { value: undefined })
+        })
       const joining = mode === 'join' || mode === 'race'
       const url = joining
         ? origin +
@@ -163,6 +165,16 @@ try {
         }),
       )
       const first = tabs[0]
+      assert.equal(
+        await first.evaluate(() => !!navigator.locks?.request),
+        locks,
+      )
+      const identity = '943397a1-e804-499b-9c60-838657a02631'
+      if (mode === 'existing')
+        await first.evaluate(
+          (id) => localStorage.setItem('brume18-browser', id),
+          identity,
+        )
       const lost = new Promise((resolve) => {
         accepted = resolve
       })
@@ -183,6 +195,13 @@ try {
           .waitFor()
         await first.locator('.launch').click()
         await first.locator('.players').waitFor()
+      } else if (mode === 'existing') {
+        await first.locator('.waiting').waitFor()
+        assert.equal(state.read().room.keys.length, 1)
+        assert.equal(
+          await first.evaluate(() => localStorage.getItem('brume18-browser')),
+          identity,
+        )
       } else if (mode === 'race') {
         await Promise.all(
           tabs.map((t) =>

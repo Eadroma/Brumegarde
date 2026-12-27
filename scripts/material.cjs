@@ -1,6 +1,12 @@
 const fs = require('node:fs')
 const G = require('../game')
 const dir = __dirname + '/../cartes/v18'
+const avatars = new Map(
+  [2, 4].map((id) => [
+    id,
+    fs.readFileSync(dir + '/../v17/hero-00' + id + '.png').toString('base64'),
+  ]),
+)
 fs.mkdirSync(dir, { recursive: true })
 const gold = '#f5cb77',
   ink = '#302038',
@@ -66,7 +72,7 @@ memo +=
   text(250, 651, 'Une action, sauf pouvoir particulier.', 19) +
   text(250, 683, 'Samaël ne gagne aucun achat en plus.', 18)
 save('memo', memo)
-for (const id of [2, 4]) {
+for (const id of avatars.keys()) {
   const z = id === 2
   const name = G.heroes[id]
   const passive = z ? 'Petit profit' : 'Le génie des affaires'
@@ -88,9 +94,7 @@ for (const id of [2, 4]) {
         'Échange imparable. Paires protégées.',
       ]
     : ['Reçois immédiatement 8 or', 'de la banque.']
-  const avatar = fs
-    .readFileSync(dir + '/../v17/hero-00' + id + '.png')
-    .toString('base64')
+  const avatar = avatars.get(id)
   const portrait = (x, y, n) =>
     `<image href="data:image/png;base64,${avatar}" x="${x}" y="${y}" width="${n}" height="${n}" />`
   let face =

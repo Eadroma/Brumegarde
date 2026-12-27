@@ -1,3 +1,4 @@
+import { executablePath } from './chrome.mjs'
 import { scenes } from './scenes.mjs'
 import { six } from './six.mjs'
 import { chromium } from 'playwright-core'
@@ -9,7 +10,7 @@ import G from '../game.js'
 
 const launch = () =>
   chromium.launch({
-    executablePath: process.env.CHROME_BIN || '/opt/google/chrome/chrome',
+    executablePath,
     headless: true,
   })
 const output = 'resultats/visuel'
@@ -21,7 +22,7 @@ async function run() {
   try {
     const page = await browser.newPage()
     page.on('pageerror', (err) => errors.push(err.message))
-    page.setDefaultTimeout(4000)
+    page.setDefaultTimeout(15000)
     async function start(n, width, height) {
       const g = G.create(
         [0, 1, 2, 3, 4, 5].slice(0, n),
@@ -201,6 +202,7 @@ async function run() {
     await snap('couronnement')
     await click('.table-menu summary')
     await click('.table-menu button:nth-of-type(2)')
+    await page.getByRole('button', { name: 'Laboratoire et carnet' }).click()
     await click('.notebook summary')
     await page.locator('.trend').waitFor()
     await page.screenshot({

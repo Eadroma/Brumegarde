@@ -1,3 +1,4 @@
+.github/workflows/ci.yml
 .gitignore
 .prettierrc
 .vercelignore
@@ -191,6 +192,8 @@ livraison/vercel.txt
 package-lock.json
 package.json
 scripts/build.mjs
+scripts/chrome.mjs
+scripts/delivery.mjs
 scripts/lan-tabs.mjs
 scripts/material.cjs
 scripts/prepare.mjs
@@ -255,6 +258,7 @@ src/styles/table.css
 test.js
 tests/board.mjs
 tests/cloud.mjs
+tests/delivery.mjs
 tests/rancune.json
 tests/react.mjs
 tests/statistics.mjs

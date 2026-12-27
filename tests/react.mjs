@@ -6,6 +6,13 @@ import { setTimeout as wait } from 'node:timers/promises'
 import test from 'node:test'
 import G from '../game.js'
 const bundle = readFileSync('dist/app.js', 'utf8')
+async function until(predicate, message) {
+  const deadline = Date.now() + 5000
+  while (!predicate()) {
+    assert.ok(Date.now() < deadline, message)
+    await wait(20)
+  }
+}
 function create(t, game, lan = false) {
   const w = new Window({
     url: lan ? 'http://localhost:8787/' : 'file:///Brumegarde/index.html',
@@ -40,11 +47,12 @@ function create(t, game, lan = false) {
     await wait(30)
   }
   async function press(label) {
-    const el = [...d.querySelectorAll('button')].find(
-      (el) => el.textContent.trim() === label,
-    )
-    assert.ok(el, 'bouton ' + label)
-    el.click()
+    const find = () =>
+      [...d.querySelectorAll('button')].find(
+        (el) => el.textContent.trim() === label,
+      )
+    await until(() => find()?.disabled === false, 'bouton ' + label)
+    find().click()
     await wait(30)
   }
   return {
@@ -179,6 +187,7 @@ test('Deux navigateurs rejoignent la même table avec le serveur en mémoire', a
   await a.click('.seats button:nth-child(2)')
   await a.click('[data-bot="4"]')
   await a.press('Créer une table à deux')
+  await until(() => a.d.querySelector('.waiting'), 'salon à deux')
   assert.match(a.get('.waiting').textContent, /Torgal/)
   const code = a.get('.waiting strong').textContent
   await a.press('Je suis prêt')
@@ -192,7 +201,10 @@ test('Deux navigateurs rejoignent la même table avec le serveur en mémoire', a
   await wait(40)
   await b.press('Rejoindre')
   await b.press('Je suis prêt')
-  await wait(550)
+  await until(
+    () => [a, b].every((c) => c.d.querySelector('.mat h2')),
+    'deux plateaux',
+  )
   assert.match(a.get('.mat h2').textContent, /Grobalde/)
   assert.match(b.get('.mat h2').textContent, /Ploom/)
   assert.match(b.get('.players [data-seat="2"]').textContent, /Torgal/)
@@ -305,6 +317,7 @@ test('Son désactivé au départ, musique sur commande et effets indépendants',
   assert.equal(count, 0)
   await click('.sound summary')
   await press('Activer le son')
+  await until(() => count > 0, 'démarrage audio')
   const phrase = count
   assert.ok(phrase > 0)
   await press('Reprendre le solo')
@@ -566,6 +579,7 @@ test('Six salons React, invitation par code et six places humaines', async (t) =
   humans.dispatchEvent(new host.w.Event('change', { bubbles: true }))
   await wait(35)
   await host.press('Créer une table à 6')
+  await until(() => host.d.querySelector('.waiting strong'), 'code du salon')
   const code = host.get('.waiting strong').textContent
   await host.press('Je suis prêt')
   for (let j = 1; j < 6; j++) {
@@ -581,7 +595,10 @@ test('Six salons React, invitation par code et six places humaines', async (t) =
     await c.press('Rejoindre')
     await c.press('Je suis prêt')
   }
-  await wait(600)
+  await until(
+    () => clients.every((c) => c.d.querySelector('.mat h2')),
+    'six plateaux',
+  )
   for (let i = 0; i < 6; i++) {
     const c = clients[i]
     assert.equal(c.d.querySelectorAll('.players details').length, 6)

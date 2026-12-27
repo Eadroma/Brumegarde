@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [Jeu, Public]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+          cache: npm
+      - run: npm ci --include=dev --ignore-scripts --no-audit
+      - name: Détecter Chrome
+        run: |
+          chrome=$(command -v google-chrome || command -v chromium)
+          "$chrome" --version
+          echo "CHROME_BIN=$chrome" >> "$GITHUB_ENV"
+      - if: matrix.suite == 'Jeu'
+        run: |
+          npm run format:check
+          npm run lint
+          npm run test:complet
+          bash tests/relaunch.sh
+      - if: matrix.suite == 'Public'
+        run: |
+          node tests/delivery.mjs
+          npm run build:public
+          node scripts/prepare.mjs vercel "$RUNNER_TEMP/vercel"
+          (
+            cd "$RUNNER_TEMP/vercel"
+            npm ci --include=dev --ignore-scripts --no-audit
+            npm run build:public
+          )
+          diff -qr public "$RUNNER_TEMP/vercel/public"
+          node scripts/secure-browser.mjs
+      - run: git diff --exit-code HEAD

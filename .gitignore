@@ -1,9 +1,4 @@
-.parties/
-.parties-v16/
 node_modules/
-.parties-v17/
-resultats/visuel/
-.parties-v18/
 .parties*
 .env*
 .vercel/

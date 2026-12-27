@@ -179,6 +179,7 @@ livraison/public.txt
 package-lock.json
 package.json
 scripts/build.mjs
+scripts/delivery.mjs
 scripts/public.mjs
 src/Lobby.tsx
 src/board/ActionArt.tsx

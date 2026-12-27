@@ -1,23 +1,7 @@
-import {
-  mkdirSync,
-  copyFileSync,
-  readdirSync,
-  readFileSync,
-  lstatSync,
-} from 'node:fs'
-import { dirname } from 'node:path'
-const files = readFileSync('livraison/public.txt', 'utf8').trim().split('\n')
+import { lstatSync, mkdirSync, readdirSync } from 'node:fs'
+import { copyManifest } from './delivery.mjs'
+
 mkdirSync('public', { recursive: true })
-if (readdirSync('public').length)
+if (lstatSync('public').isSymbolicLink() || readdirSync('public').length)
   throw Error('Construire dans une copie avec public vide')
-for (const file of files) {
-  if (
-    !/^[a-zA-Z0-9._/-]+$/.test(file) ||
-    file.startsWith('/') ||
-    file.split('/').includes('..')
-  )
-    throw Error('Chemin invalide')
-  if (!lstatSync(file).isFile()) throw Error('Fichier invalide')
-  mkdirSync('public/' + dirname(file), { recursive: true })
-  copyFileSync(file, 'public/' + file)
-}
+copyManifest('public', 'public')
