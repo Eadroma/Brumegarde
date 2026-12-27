@@ -1,7 +1,6 @@
 import { blank, next } from '../engine/simulation.mts'
 import { writeFileSync } from 'node:fs'
 // Nouveau point de comparaison après le changement de fenêtre de la Rancune.
-// Conserver les séries V18 initiales pour mesurer l'effet de la correction.
 const results = []
 for (const n of [3, 4, 5, 6]) {
   const config = {
