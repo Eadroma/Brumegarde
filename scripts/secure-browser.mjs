@@ -1,10 +1,11 @@
+import { executablePath } from './chrome.mjs'
 import { chromium } from 'playwright-core'
 import { endpoint } from '../api/table.mjs'
 import { setup } from '../tests/shared.mjs'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_BIN || '/opt/google/chrome/chrome',
+  executablePath,
 })
 const origin = 'https://table.invalid'
 let state = setup(),

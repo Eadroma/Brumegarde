@@ -7,15 +7,18 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "tsc --noEmit && node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "format:check": "prettier --check src engine api cloud scripts tests/*.mjs *.js game.d.ts .github/workflows",
+    "lint": "for file in *.js api/*.mjs cloud/*.mjs scripts/*.mjs scripts/*.cjs tests/*.mjs; do node --check $file || exit 1; done",
+    "build": "npm run typecheck && node scripts/build.mjs",
     "start": "node server.js",
     "dev": "node scripts/build.mjs --watch",
     "test": "npm run build && node test.js && node tests/statistics.mjs && node tests/board.mjs && node tests/react.mjs && npm run test:cloud",
     "simulate": "node simulate.js 300",
     "test:visuel": "npm run build && node scripts/visuel.mjs",
     "test:profils": "node scripts/profils.mjs",
-    "test:complet": "npm test && npm run test:profils && node scripts/visuel.mjs",
-    "build:public": "tsc --noEmit && node scripts/build.mjs --public && node scripts/public.mjs",
+    "test:complet": "npm test && npm run test:profils && node scripts/visuel.mjs && node scripts/statistics.mjs",
+    "build:public": "npm run typecheck && node scripts/build.mjs --public && node scripts/public.mjs",
     "test:cloud": "node --test tests/cloud.mjs"
   },
   "dependencies": {

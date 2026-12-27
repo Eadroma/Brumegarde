@@ -1,6 +1,11 @@
 'use strict'
 const fs = require('node:fs'),
   G = require('./game')
+const md = fs.readFileSync(
+  __dirname + '/sources/Sans_Foi_ni_Roi_V18_Regles_et_tests.md',
+  'utf8',
+)
+const styles = fs.readFileSync(__dirname + '/src/styles/rancune.css', 'utf8')
 require('./scripts/material.cjs')
 const sheet = (name, label) =>
   `<img src="cartes/v18/${name}.svg" alt="${label}">`
@@ -70,15 +75,11 @@ fs.writeFileSync(
 body{background:#211c34;color:#fff4d7;font:16px/1.45 system-ui;margin:4%}section{display:flex;flex-wrap:wrap;gap:15px}a{color:inherit}article,figure{width:242px;margin:0;box-sizing:border-box;break-inside:avoid}article{padding:7px;text-align:center;background:#fff4df;color:#33232e;border:4px solid var(--territory);border-radius:14px;font-size:14px}img{width:100%;border-radius:12px}article img{height:142px;object-fit:contain}header,strong,article div{display:block;color:white;text-transform:uppercase;background:var(--band);border-radius:5px;padding:3px;font-weight:bold}strong{background:#432f3e}article div{background:#e8d7b8;color:#302138;margin-bottom:4px}p,b{display:block;margin:6px auto}footer,figcaption{font-size:13px}footer{border-top:1px solid #d5ba95;padding-top:6px}
 @media screen{section{justify-content:center}figure,article{transition:transform .18s;scroll-margin-block:100px}figure{padding:5px;border-radius:12px;background:#211c34}}
 @media screen and (min-width:720px) and (min-height:580px){section{padding-inline:48px}article:is(:hover,:focus-visible),figure:is(:hover,:focus-visible){position:relative;z-index:1;transform:scale(1.38);box-shadow:0 12px 30px #0007}}
-${fs.readFileSync(__dirname + '/src/styles/rancune.css', 'utf8')}
+${styles}
 @media(prefers-reduced-motion:reduce){figure,article{transition:none}}
 @media print{body{color:black;background:white;margin:0}section{gap:3mm}figure,article{width:60mm}h2{break-before:page}article{print-color-adjust:exact}}.kit section>img{width:242px}.kit section:last-child>img{width:min(700px,100%)}@media print{.kit section>img{width:59mm}.kit section:last-child>img{width:165mm;break-inside:avoid}.kit img{print-color-adjust:exact}body:has(#remplacements:target)>:not(.kit){display:none}}</style>
 <a href="index.html">← Jouer</a>　<a href="Regles.html">Règlement intégral</a>
 <a href="#remplacements">Fiches et plateaux à imprimer</a><h1>Brumegarde · Les 134 cartes V18</h1><p>Les seuils du règlement V18 remplacent ceux des planches Défi V2. Les annexes V18 précisent les interactions. Chaque modèle d’Action est présenté une fois avec sa quantité.</p>${challenges}${groups}<div class="kit" id="remplacements">${replacements()}</div></html>`,
-)
-const md = fs.readFileSync(
-  __dirname + '/sources/Sans_Foi_ni_Roi_V18_Regles_et_tests.md',
-  'utf8',
 )
 let table = false,
   body = ''

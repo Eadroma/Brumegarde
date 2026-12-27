@@ -1,3 +1,4 @@
+import { executablePath } from './chrome.mjs'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { mkdirSync } from 'node:fs'
@@ -9,7 +10,7 @@ const output = process.argv[2] || 'resultats/visuel/onglets'
 mkdirSync(output, { recursive: true })
 const http = createServer(server.handler)
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_BIN || '/opt/google/chrome/chrome',
+  executablePath,
 })
 try {
   http.listen(0, '127.0.0.1')

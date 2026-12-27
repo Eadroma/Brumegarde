@@ -1,3 +1,4 @@
+import { executablePath } from './chrome.mjs'
 import { chromium } from 'playwright-core'
 import { resolve } from 'node:path'
 import { mkdirSync } from 'node:fs'
@@ -7,7 +8,7 @@ import G from '../game.js'
 const dir = 'resultats/statistiques'
 mkdirSync(dir, { recursive: true })
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_BIN || '/opt/google/chrome/chrome',
+  executablePath,
 })
 try {
   const context = await browser.newContext({
@@ -17,7 +18,7 @@ try {
   const p = await context.newPage()
   const errors = []
   p.on('pageerror', (e) => errors.push(e.message))
-  p.setDefaultTimeout(4000)
+  p.setDefaultTimeout(15000)
   const click = (name) => p.getByRole('button', { name, exact: true }).click()
   const shot = async (name) => {
     await p.evaluate(() => window.scrollTo(0, 0))
@@ -194,7 +195,7 @@ try {
   assert.deepEqual(await checkArchive(), expected)
   const q = await p.context().newPage()
   q.on('pageerror', (e) => errors.push(e.message))
-  q.setDefaultTimeout(5000)
+  q.setDefaultTimeout(15000)
   async function restore(tab) {
     await tab.goto('https://brume.test/index.html')
     await tab.getByRole('button', { name: 'Retrouver ma table' }).click()

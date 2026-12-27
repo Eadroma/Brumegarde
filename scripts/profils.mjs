@@ -15,4 +15,5 @@ for (const plan of ['table découverte', 'table normale', 'table experte'])
       (rounds / (runs - fail)).toFixed(2),
       fail + ' inachevées sur ' + runs,
     )
+    if (fail) process.exitCode = 1
   }
