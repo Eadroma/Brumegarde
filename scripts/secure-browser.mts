@@ -1,7 +1,7 @@
-import { executablePath } from './chrome.mjs'
+import { executablePath } from './chrome.mts'
 import { chromium } from 'playwright-core'
-import { endpoint } from '../api/table.mjs'
-import { setup } from '../tests/shared.mjs'
+import { endpoint } from '../api/table.ts'
+import { setup } from '../tests/shared.mts'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 const browser = await chromium.launch({
@@ -9,8 +9,8 @@ const browser = await chromium.launch({
 })
 const origin = 'https://table.invalid'
 let state = setup(),
-  cut,
-  accepted
+  cut: string | null = null,
+  accepted: (() => void) | undefined
 try {
   const context = await browser.newContext({
     viewport: { width: 360, height: 800 },
@@ -21,9 +21,9 @@ try {
   page.setDefaultTimeout(10000)
   let before = true,
     after = true
-  const errors = []
+  const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
-  async function intercept(route) {
+  async function intercept(route: import('playwright-core').Route) {
     const request = route.request()
     const url = new URL(request.url())
     assert.equal(url.origin, origin)
@@ -46,12 +46,14 @@ try {
       body: cmd,
       socket: {},
     }
-    const headers = {}
+    const headers: Record<string, string> = {}
     const res = {
-      setHeader(k, v) {
+      statusCode: 0,
+      body: '',
+      setHeader(k: string, v: string) {
         headers[k] = v
       },
-      end(body) {
+      end(body: string) {
         this.body = body
       },
     }
@@ -59,7 +61,7 @@ try {
     if (cmd.op === cut && res.statusCode === 200) {
       cut = null
       await route.abort()
-      accepted()
+      accepted?.()
       return
     }
     if (cmd.op === 'ready' && after) {
@@ -113,11 +115,11 @@ try {
   await page.getByText('Je suis prêt', { exact: true }).tap()
   await page.locator('.players').waitFor()
   assert.equal(before || after, false)
-  assert.equal(state.read().room.g.rev, 0)
+  assert.equal(state.read().room.g?.rev, 0)
   assert.deepEqual(
     Object.keys(
       await page.evaluate(() =>
-        JSON.parse(localStorage.getItem('brume18-session')),
+        JSON.parse(localStorage.getItem('brume18-session') ?? 'null'),
       ),
     ),
     ['code'],
@@ -126,7 +128,7 @@ try {
   await page.getByText('Retrouver ma table').tap()
   await page.locator('.players').waitFor()
   assert.match(await page.locator('.mat h2').innerText(), /Grobalde/)
-  assert.equal(state.read().room.g.rev, 0)
+  assert.equal(state.read().room.g?.rev, 0)
   await check()
   console.log(
     '360 px, clavier, tactile, solo, HTTPS simulé, coupure avant et après confirmation et reprise validés',
@@ -175,7 +177,7 @@ try {
           (id) => localStorage.setItem('brume18-browser', id),
           identity,
         )
-      const lost = new Promise((resolve) => {
+      const lost = new Promise<void>((resolve) => {
         accepted = resolve
       })
       cut = mode

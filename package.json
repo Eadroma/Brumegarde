@@ -7,19 +7,20 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "format:check": "prettier --check src engine api cloud scripts tests/*.mjs *.js game.d.ts .github/workflows",
-    "lint": "for file in *.js api/*.mjs cloud/*.mjs scripts/*.mjs scripts/*.cjs tests/*.mjs; do node --check $file || exit 1; done",
-    "build": "npm run typecheck && node scripts/build.mjs",
-    "start": "node server.js",
-    "dev": "node scripts/build.mjs --watch",
-    "test": "npm run build && node test.js && node tests/statistics.mjs && node tests/board.mjs && node tests/react.mjs && npm run test:cloud",
-    "simulate": "node simulate.js 300",
-    "test:visuel": "npm run build && node scripts/visuel.mjs",
-    "test:profils": "node scripts/profils.mjs",
-    "test:complet": "npm test && npm run test:profils && node scripts/visuel.mjs && node scripts/statistics.mjs && node scripts/lan-tabs.mjs",
-    "build:public": "npm run typecheck && node scripts/build.mjs --public && node scripts/public.mjs",
-    "test:cloud": "node --test tests/cloud.mjs"
+    "typecheck": "tsc -p tsconfig.engine.json && tsc && tsc -p tsconfig.worker.json && tsc -p tsconfig.node.json",
+    "format:check": "prettier --check .",
+    "lint": "node tests/sources.mts",
+    "build": "npm run typecheck && node scripts/build.mts",
+    "start": "node server/local.mts",
+    "dev": "node scripts/build.mts --watch",
+    "test": "npm run build && node tests/game.mts && node tests/statistics.mts && node tests/board.mts && node tests/react.mts && npm run test:cloud",
+    "simulate": "node scripts/simulate.mts 300",
+    "test:visuel": "npm run build && node scripts/visuel.mts",
+    "test:profils": "node scripts/profils.mts",
+    "test:complet": "npm test && npm run test:profils && node scripts/visuel.mts && node scripts/statistics.mts && node scripts/lan-tabs.mts",
+    "build:public": "npm run typecheck && node scripts/build.mts && node scripts/public.mts",
+    "test:cloud": "node --test tests/cloud.mts",
+    "catalogue": "node scripts/catalogue.mts"
   },
   "dependencies": {
     "lucide-react": "0.507.0",
@@ -27,6 +28,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@types/node": "22.20.8",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "esbuild": "0.25.12",
@@ -34,5 +36,6 @@
     "playwright-core": "1.66.1",
     "prettier": "3.10.3",
     "typescript": "5.7.3"
-  }
+  },
+  "type": "module"
 }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import G from '../game.js'
+import * as G from '../engine/rules.mts'
 import { finalResult, totals } from '../src/statistics/results.mts'
 
 const rows = []
@@ -11,11 +11,13 @@ for (let seed = 1; seed <= 20; seed++) {
   g.metrics.elapsedSeconds = seed * 10
   const v = G.view(g, 0)
   const row = finalResult(v, 'Solo')
-  assert.ok(row)
+  assert.ok(row && g.winner !== undefined && g.encounters && v.timeline)
   assert.equal(row.winner, g.ps[g.winner].h)
   assert.deepEqual(row.main, g.metrics.mainActions)
   for (let id = 0; id < 50; id++) {
-    const attempts = g.encounters.filter(([k, played]) => id === k && played)
+    const attempts: number[][] = g.encounters.filter(
+      ([k, played]) => id === k && played,
+    )
     assert.equal(row.attempts[id], attempts.length)
     assert.equal(row.successes[id], attempts.filter((a) => a[2]).length)
   }

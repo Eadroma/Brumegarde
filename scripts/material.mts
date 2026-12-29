@@ -1,6 +1,7 @@
-const fs = require('node:fs')
-const G = require('../game')
-const dir = __dirname + '/../cartes/v18'
+import * as G from '../engine/rules.mts'
+import * as fs from 'node:fs'
+
+const dir = import.meta.dirname + '/..' + '/pages/cartes/v18'
 const avatars = new Map(
   [2, 4].map((id) => [
     id,
@@ -12,9 +13,9 @@ const gold = '#f5cb77',
   ink = '#302038',
   paper = '#fff2d6'
 function text(
-  x,
-  y,
-  value,
+  x: number,
+  y: number,
+  value: string | number,
   size = 20,
   color = ink,
   weight = 500,
@@ -22,16 +23,16 @@ function text(
 ) {
   return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="DejaVu Sans,sans-serif" font-weight="${weight}" font-size="${size}" fill="${color}">${value}</text>`
 }
-function rect(x, y, w, h, fill = ink, r = 10) {
+function rect(x: number, y: number, w: number, h: number, fill = ink, r = 10) {
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`
 }
-function save(name, content, w = 500, h = 720) {
+function save(name: string, content: string, w = 500, h = 720) {
   fs.writeFileSync(
     dir + '/' + name + '.svg',
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${rect(0, 0, w, h, ink, 23)}${rect(6, 6, w - 12, h - 12, gold, 19)}${rect(10, 10, w - 20, h - 20, paper, 16)}${content}</svg>`,
   )
 }
-function heading(y, s) {
+function heading(y: number, s: string) {
   return rect(24, y, 452, 46) + text(250, y + 31, s, 20, gold, 700)
 }
 let memo =
@@ -95,7 +96,7 @@ for (const id of avatars.keys()) {
       ]
     : ['Reçois immédiatement 8 or', 'de la banque.']
   const avatar = avatars.get(id)
-  const portrait = (x, y, n) =>
+  const portrait = (x: number, y: number, n: number) =>
     `<image href="data:image/png;base64,${avatar}" x="${x}" y="${y}" width="${n}" height="${n}" />`
   let face =
     heading(24, name + ' · ' + (z ? 'Gobelin' : 'Cyclope')) +

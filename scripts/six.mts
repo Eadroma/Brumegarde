@@ -1,18 +1,23 @@
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import assert from 'node:assert/strict'
-import server from '../server.js'
-import G from '../game.js'
+import * as server from '../server/local.mts'
+import * as G from '../engine/rules.mts'
 
 // Instance temporaire distincte du serveur de jeu et des sauvegardes de la maison.
-export async function six(browser, output) {
+export async function six(
+  browser: import('playwright-core').Browser,
+  output: string,
+) {
   const http = createServer(server.handler)
   const clients = []
-  const errors = []
+  const errors: string[] = []
   try {
     http.listen(0, '127.0.0.1')
     await once(http, 'listening')
-    const url = 'http://127.0.0.1:' + http.address().port
+    const address = http.address()
+    assert.ok(address && typeof address !== 'string')
+    const url = 'http://127.0.0.1:' + address.port
     let invitation = url
     for (let seat = 0; seat < 6; seat++) {
       const tablet = seat === 5
@@ -45,9 +50,7 @@ export async function six(browser, output) {
         await page.locator('.players details').last().waitFor()
         assert.equal(await page.locator('.players details').count(), 6)
         assert.ok(
-          (await page.locator('.mat h2').textContent()).includes(
-            G.heroes[seat],
-          ),
+          (await page.locator('.mat h2').innerText()).includes(G.heroes[seat]),
         )
         assert.equal(await page.locator('.fan .card').count(), 2)
       }),
@@ -68,7 +71,7 @@ export async function six(browser, output) {
     await touch.getByText('Retrouver ma table', { exact: true }).click()
     await touch.locator('.players').waitFor()
     assert.ok(
-      (await touch.locator('.mat h2').textContent()).includes(G.heroes[5]),
+      (await touch.locator('.mat h2').innerText()).includes(G.heroes[5]),
     )
     assert.deepEqual(errors, [])
     console.log(

@@ -13,7 +13,7 @@ sources/
 *.log
 *.har
 *.zip
-/cartes/*.svg
+/pages/cartes/*.svg
 /brumegarde-*.json
 /bilan-*.csv
 /carnet-*.json

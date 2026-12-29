@@ -1,9 +1,9 @@
-import { executablePath } from './chrome.mjs'
+import { executablePath } from './chrome.mts'
 import { chromium } from 'playwright-core'
 import { resolve } from 'node:path'
 import { mkdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
-import G from '../game.js'
+import * as G from '../engine/rules.mts'
 
 const dir = 'resultats/statistiques'
 mkdirSync(dir, { recursive: true })
@@ -16,11 +16,12 @@ try {
     reducedMotion: 'reduce',
   })
   const p = await context.newPage()
-  const errors = []
+  const errors: string[] = []
   p.on('pageerror', (e) => errors.push(e.message))
   p.setDefaultTimeout(15000)
-  const click = (name) => p.getByRole('button', { name, exact: true }).click()
-  const shot = async (name) => {
+  const click = (name: string) =>
+    p.getByRole('button', { name, exact: true }).click()
+  const shot = async (name: string) => {
     await p.evaluate(() => window.scrollTo(0, 0))
     assert.equal(
       await p.evaluate(
@@ -30,14 +31,12 @@ try {
     )
     await p.screenshot({ path: dir + '/' + name + '.png', fullPage: true })
   }
-  let remote
-  let release
-  const gate = new Promise((done) => {
-    release = done
-  })
+  let remote: G.View
+  const { promise: gate, resolve: release } = Promise.withResolvers<void>()
   await p.context().route('**/*', async (route) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/table') {
+      assert.ok(remote.timeline)
       const cmd = route.request().postDataJSON()
       if (cmd.op === 'history') await gate
       const json =
@@ -59,7 +58,7 @@ try {
       ].includes(path)
     )
       return route.abort()
-    return route.fulfill({ path: resolve('.' + path) })
+    return route.fulfill({ path: resolve('pages' + path) })
   })
   await p.goto('https://brume.test/index.html')
   await click('Statistiques')
@@ -122,6 +121,7 @@ try {
   g.metrics.elapsedSeconds = 100
   const future = Date.now() + 86400000
   remote = { ...G.view(g, 0), started: future, matchId: undefined }
+  assert.ok(remote.timeline)
   const legacy = [future, ...remote.ps.map((x) => x.h)].join('-')
   const oldReplay = await p.evaluate((id) => {
     const ids = JSON.parse(localStorage['brume18-records'])
@@ -179,8 +179,9 @@ try {
         row.points.length,
         JSON.parse(localStorage['brume18-replay']).length,
         localStorage['brume18-notes-' + id],
-        JSON.parse(localStorage['brume18-records']).filter((x) => x === id)
-          .length,
+        JSON.parse(localStorage['brume18-records']).filter(
+          (x: unknown) => x === id,
+        ).length,
       ]
     }, legacy)
   const expected = [
@@ -196,7 +197,7 @@ try {
   const q = await p.context().newPage()
   q.on('pageerror', (e) => errors.push(e.message))
   q.setDefaultTimeout(15000)
-  async function restore(tab) {
+  async function restore(tab: import('playwright-core').Page) {
     await tab.goto('https://brume.test/index.html')
     await tab.getByRole('button', { name: 'Retrouver ma table' }).click()
     await tab
@@ -205,7 +206,7 @@ try {
       .click()
     await tab.waitForFunction(() => document.querySelector('.averages'))
   }
-  async function count(tab, n) {
+  async function count(tab: import('playwright-core').Page, n: number) {
     await tab.waitForFunction(
       (n) =>
         document.querySelector('.averages b:last-of-type') &&

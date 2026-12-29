@@ -1,4 +1,4 @@
-import G from '../game.js'
+import * as G from '../engine/rules.mts'
 
 // Fixtures for both browser captures and the headless component suite.
 export function* scenes() {

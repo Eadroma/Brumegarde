@@ -1,14 +1,8 @@
-import { existsSync } from 'node:fs'
-if (
-  !process.argv.includes('--public') &&
-  existsSync('sources/Sans_Foi_ni_Roi_V18_Regles_et_tests.md')
-)
-  await import('../catalogue.js')
 import { build, context } from 'esbuild'
 const watch = process.argv.includes('--watch')
-const options = {
+const options: import('esbuild').BuildOptions = {
   entryPoints: { app: 'src/main.tsx', lab: 'src/statistics/worker.ts' },
-  outdir: 'dist',
+  outdir: 'pages/dist',
   bundle: true,
   format: 'iife',
   target: 'es2022',

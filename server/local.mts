@@ -1,13 +1,22 @@
-'use strict'
-const http = require('node:http'),
-  fs = require('node:fs'),
-  os = require('node:os'),
-  crypto = require('node:crypto')
-const { createRoom, updateRoom } = require('./engine/table.mts')
-const rooms = new Map()
-let directory = null
+import { sourcePath, checkedFile } from '../scripts/delivery.mts'
+import * as crypto from 'node:crypto'
+import * as fs from 'node:fs'
+import * as http from 'node:http'
+import * as os from 'node:os'
+import {
+  type Room,
+  record,
+  isRoom,
+  operation,
+  command,
+  createRoom,
+  updateRoom,
+} from '../engine/table.mts'
+
+const rooms = new Map<string, Room>()
+let directory: string | null = null
 const lifetime = 12 * 3600000
-function persist(code, r) {
+function persist(code: string, r: Room) {
   if (!directory) return
   const file = directory + '/' + code + '.json'
   try {
@@ -17,7 +26,7 @@ function persist(code, r) {
     throw Error('Sauvegarde indisponible')
   }
 }
-function restore(dir, now = Date.now()) {
+function restore(dir: string | null, now = Date.now()) {
   directory = dir
   rooms.clear()
   if (!dir) return
@@ -26,7 +35,8 @@ function restore(dir, now = Date.now()) {
     if (!/^[A-F0-9]{8}\.json$/.test(name)) continue
     try {
       const file = dir + '/' + name
-      const r = JSON.parse(fs.readFileSync(file, 'utf8'))
+      const r: unknown = JSON.parse(fs.readFileSync(file, 'utf8'))
+      if (!isRoom(r)) throw Error('Sauvegarde invalide')
       if (now - r.last > lifetime) {
         fs.unlinkSync(file)
         continue
@@ -34,7 +44,7 @@ function restore(dir, now = Date.now()) {
       r.seen = r.keys.map(() => 0)
       rooms.set(name.slice(0, 8), r)
     } catch (e) {
-      console.error('Lecture impossible', name, e.message)
+      console.error('Lecture impossible', name, String(e))
     }
   }
 }
@@ -46,13 +56,13 @@ function cleanup() {
         fs.rmSync(directory + '/' + code + '.json', { force: true })
     }
 }
-function valid(ok, msg = 'Salon ou session introuvable') {
+function valid(ok: unknown, msg = 'Salon ou session introuvable'): asserts ok {
   if (!ok) throw Error(msg)
 }
 function token() {
   return crypto.randomBytes(24).toString('hex')
 }
-function addresses(port) {
+function addresses(port: number) {
   let interfaces
   try {
     interfaces = os.networkInterfaces()
@@ -60,27 +70,15 @@ function addresses(port) {
     return []
   }
   return Object.values(interfaces)
-    .flat()
+    .flatMap((x) => x ?? [])
     .filter((x) => x.family === 'IPv4' && !x.internal)
     .map((x) => 'http://' + x.address + ':' + port)
 }
-function api(cmd, now = Date.now()) {
+function api(input: unknown, now = Date.now()) {
+  valid(record(input) && operation(input.op), 'Requête invalide')
+  let cmd = command(input, input.op)
   const { op } = cmd
   let { code } = cmd
-  valid(
-    [
-      'create',
-      'join',
-      'ready',
-      'release',
-      'leave',
-      'poll',
-      'move',
-      'watch',
-      'replace',
-    ].includes(op),
-    'Requête invalide',
-  )
   let original
   if (op === 'create') {
     valid(rooms.size < 100, 'Table indisponible')
@@ -94,14 +92,14 @@ function api(cmd, now = Date.now()) {
   original ??= rooms.get(code)
   valid(original)
   // Historical frames are immutable. Copy only their list on long games.
-  const r =
+  const r: Room =
     op === 'watch'
       ? original
       : structuredClone({
           ...original,
           g: original.g && { ...original.g, timeline: undefined },
         })
-  if (op !== 'watch' && original.g?.timeline)
+  if (op !== 'watch' && r.g && original.g?.timeline)
     r.g.timeline = original.g.timeline.slice()
   const rev = r.g?.rev,
     substitutes = r.g?.substitutes?.length
@@ -122,8 +120,25 @@ function api(cmd, now = Date.now()) {
   if (op !== 'watch') rooms.set(code, r)
   return result
 }
-async function handler(req, res) {
-  const send = (status, body, type = 'application/json') => {
+type RequestData = {
+  url?: string
+  method?: string
+  headers?: http.IncomingHttpHeaders
+  socket?: { localPort?: number }
+  [Symbol.asyncIterator]?: () => AsyncIterator<string | Buffer>
+}
+async function handler(
+  req: RequestData,
+  res: {
+    writeHead(status: number, headers: Record<string, string>): void
+    end(body: string | Buffer): void
+  },
+) {
+  const send = (
+    status: number,
+    body: string | Buffer,
+    type = 'application/json',
+  ) => {
     res.writeHead(status, {
       'Content-Type': type + '; charset=utf-8',
       'Cache-Control': 'no-store',
@@ -134,7 +149,7 @@ async function handler(req, res) {
     res.end(body)
   }
   try {
-    let path = req.url.split('?')[0]
+    let path = (req.url ?? '').split('?')[0]
     if (req.method === 'GET') {
       if (path === '/') path = '/index.html'
       if (
@@ -162,7 +177,7 @@ async function handler(req, res) {
         return send(404, '', 'text/plain')
       return send(
         200,
-        fs.readFileSync(__dirname + path),
+        fs.readFileSync(checkedFile(sourcePath(path.slice(1)))),
         path.endsWith('.ico')
           ? 'image/x-icon'
           : path.endsWith('.svg')
@@ -183,28 +198,36 @@ async function handler(req, res) {
     valid(
       path === '/table' &&
         req.method === 'POST' &&
-        req.headers['content-type'] === 'application/json',
+        req.headers?.['content-type'] === 'application/json',
       'Requête invalide',
     )
-    if (req.headers.origin)
+    if (req.headers?.origin)
       valid(
         req.headers.origin === 'http://' + req.headers.host,
         'Origine incompatible',
       )
     let data = ''
-    for await (let chunk of req) {
+    const stream = req[Symbol.asyncIterator]?.()
+    valid(stream)
+    for await (let chunk of { [Symbol.asyncIterator]: () => stream }) {
       data += chunk
       valid(data.length < 4096, 'Requête trop longue')
     }
     let result = api(JSON.parse(data))
-    if (result.waiting) result.urls = addresses(req.socket.localPort)
+    if (result.waiting)
+      Object.assign(result, { urls: addresses(req.socket?.localPort ?? 8787) })
     send(200, JSON.stringify(result))
   } catch (err) {
-    send(400, JSON.stringify({ error: err.message }))
+    send(
+      400,
+      JSON.stringify({
+        error: err instanceof Error ? err.message : 'Requête invalide',
+      }),
+    )
   }
 }
-if (require.main === module) {
-  restore(__dirname + '/.parties-v18')
+if (import.meta.main) {
+  restore(import.meta.dirname + '/..' + '/.parties-v18')
   let port = Number(process.env.PORT || 8787)
   http.createServer(handler).listen(port, '0.0.0.0', () => {
     console.log(
@@ -217,4 +240,4 @@ if (require.main === module) {
   })
   setInterval(cleanup, 600000).unref()
 }
-module.exports = { api, handler, restore, addresses }
+export { api, handler, restore, addresses }

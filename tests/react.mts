@@ -1,19 +1,24 @@
-import server from '../server.js'
+import { required } from './required.mts'
+import * as server from '../server/local.mts'
 import { Window } from 'happy-dom'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { setTimeout as wait } from 'node:timers/promises'
 import test from 'node:test'
-import G from '../game.js'
-const bundle = readFileSync('dist/app.js', 'utf8')
-async function until(predicate, message) {
+import * as G from '../engine/rules.mts'
+const bundle = readFileSync('pages/dist/app.js', 'utf8')
+async function until(predicate: () => unknown, message: string) {
   const deadline = Date.now() + 5000
   while (!predicate()) {
     assert.ok(Date.now() < deadline, message)
     await wait(20)
   }
 }
-function create(t, game, lan = false) {
+function create(
+  t: import('node:test').TestContext,
+  game?: G.GameState | null,
+  lan = false,
+) {
   const w = new Window({
     url: lan ? 'http://localhost:8787/' : 'file:///Brumegarde/index.html',
     settings: {
@@ -24,35 +29,40 @@ function create(t, game, lan = false) {
       disableIframePageLoading: true,
     },
   })
-  w.MessageChannel = undefined
-  w.structuredClone = structuredClone
-  w.addEventListener('error', (e) => assert.fail(e.message))
+  Object.defineProperty(w, 'MessageChannel', { value: undefined })
+  Object.assign(w, { structuredClone })
+  w.addEventListener('error', (e) =>
+    assert.fail('message' in e ? String(e.message) : e.type),
+  )
   t.after(() => w.happyDOM.close())
   const d = w.document
   d.body.innerHTML = '<div id="root"></div>'
   if (game) w.localStorage.setItem('brume18-solo', JSON.stringify(game))
   if (lan)
     w.fetch = async (_, options) => {
-      const data = server.api(JSON.parse(options.body))
-      return { json: async () => structuredClone(data) }
+      const data = server.api(JSON.parse(String(options?.body)))
+      return new w.Response(JSON.stringify(data))
     }
   w.eval(bundle)
-  const get = (s) => {
+  const get = (s: string) => {
     const el = d.querySelector(s)
     assert.ok(el, s + ' absent ' + d.body.textContent.slice(0, 200))
+    assert.ok(el instanceof w.HTMLElement)
     return el
   }
-  async function click(s) {
+  async function click(s: string) {
     get(s).click()
     await wait(30)
   }
-  async function press(label) {
+  async function press(label: string) {
     const find = () =>
       [...d.querySelectorAll('button')].find(
         (el) => el.textContent.trim() === label,
       )
     await until(() => find()?.disabled === false, 'bouton ' + label)
-    find().click()
+    const el = find()
+    assert.ok(el)
+    el.click()
     await wait(30)
   }
   return {
@@ -61,7 +71,8 @@ function create(t, game, lan = false) {
     get,
     click,
     press,
-    saved: () => JSON.parse(w.localStorage.getItem('brume18-solo')),
+    saved: (): G.GameState =>
+      JSON.parse(w.localStorage.getItem('brume18-solo') ?? 'null'),
   }
 }
 function fixture() {
@@ -143,12 +154,16 @@ test('Statistiques indépendantes de la table, pause, arrêt et historique', asy
   await press('Continuer')
   await press('Arrêter')
   assert.equal(
-    JSON.parse(w.localStorage.getItem('brume18-simulations-18')).length,
+    JSON.parse(required(w.localStorage.getItem('brume18-simulations-18')))
+      .length,
     1,
   )
   get('.lab table')
   get('.lab .fill')
-  assert.equal(JSON.parse(w.localStorage.getItem('brume18-solo')).rev, 0)
+  assert.equal(
+    JSON.parse(required(w.localStorage.getItem('brume18-solo'))).rev,
+    0,
+  )
 })
 test('Défi, seuil, lancer unique, couronne et exports', async (t) => {
   const g = fixture()
@@ -193,10 +208,10 @@ test('Deux navigateurs rejoignent la même table avec le serveur en mémoire', a
   await a.press('Je suis prêt')
   await b.click('.hero:nth-child(2)')
   const input = b.get('.join input')
-  Object.getOwnPropertyDescriptor(
-    b.w.HTMLInputElement.prototype,
-    'value',
-  ).set.call(input, code)
+  required(
+    Object.getOwnPropertyDescriptor(b.w.HTMLInputElement.prototype, 'value')
+      ?.set,
+  ).call(input, code)
   input.dispatchEvent(new b.w.Event('input', { bubbles: true }))
   await wait(40)
   await b.press('Rejoindre')
@@ -222,7 +237,7 @@ test('V17 • reprise pendant la compensation et choix du joueur', async (t) => 
       G.choices(g, 0).findIndex((o) => o.kind === kind),
     )
   g.dice = [[1, 1]]
-  g.c.pen = 5
+  required(g.c).pen = 5
   G.step(
     g,
     0,
@@ -274,7 +289,9 @@ test('Laboratoire A/B dans React • conservation des deux séries', async (t) =
   await wait(140)
   await press('Arrêter')
   assert.match(get('.lab').textContent, /Comparaison des variantes/)
-  const [r] = JSON.parse(w.localStorage.getItem('brume18-simulations-18'))
+  const [r] = JSON.parse(
+    required(w.localStorage.getItem('brume18-simulations-18')),
+  )
   assert.ok(r.attempts > 0)
   assert.deepEqual(r.reference.usage, r.usage)
 })
@@ -282,37 +299,39 @@ test('Son désactivé au départ, musique sur commande et effets indépendants',
   const { w, press, click, get } = create(t, fixture())
   let count = 0,
     stopped = false
-  w.AudioContext = class {
-    currentTime = 0
-    state = 'suspended'
-    async resume() {
-      this.state = 'running'
-    }
-    async close() {
-      this.state = 'closed'
-      stopped = true
-    }
-    createGain() {
-      return {
-        gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
-        connect() {
-          return this
-        },
+  Object.assign(w, {
+    AudioContext: class {
+      currentTime = 0
+      state = 'suspended'
+      async resume() {
+        this.state = 'running'
       }
-    }
-    createOscillator() {
-      return {
-        frequency: {},
-        connect(g) {
-          return g
-        },
-        start() {
-          count++
-        },
-        stop() {},
+      async close() {
+        this.state = 'closed'
+        stopped = true
       }
-    }
-  }
+      createGain() {
+        return {
+          gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+          connect() {
+            return this
+          },
+        }
+      }
+      createOscillator() {
+        return {
+          frequency: {},
+          connect(g: unknown) {
+            return g
+          },
+          start() {
+            count++
+          },
+          stop() {},
+        }
+      }
+    },
+  })
   await wait(60)
   assert.equal(count, 0)
   await click('.sound summary')
@@ -335,24 +354,26 @@ for (const reduced of [false, true])
     'Plateau • distribution et achat, mouvement réduit ' + reduced,
     async (t) => {
       const { w, d, click, get, press, saved } = create(t, fixture())
-      const motions = []
-      w.matchMedia = () => ({ matches: reduced })
+      const motions: { node: import('happy-dom').HTMLElement }[] = []
+      Object.assign(w, { matchMedia: () => ({ matches: reduced }) })
       Object.defineProperty(w.HTMLElement.prototype, 'offsetWidth', {
         configurable: true,
         get() {
           return 100
         },
       })
-      w.HTMLElement.prototype.getBoundingClientRect = () => ({
-        left: 0,
-        top: 0,
-        width: 100,
-        height: 140,
+      Object.assign(w.HTMLElement.prototype, {
+        getBoundingClientRect: () => ({
+          left: 0,
+          top: 0,
+          width: 100,
+          height: 140,
+        }),
+        animate(this: import('happy-dom').HTMLElement) {
+          motions.push({ node: this })
+          return { cancel() {} }
+        },
       })
-      w.HTMLElement.prototype.animate = function (frames, opts) {
-        motions.push({ node: this, frames, opts })
-        return { cancel() {} }
-      }
       await wait(60)
       await press('Reprendre le solo')
       assert.equal(d.querySelectorAll('.travel-back').length, reduced ? 0 : 6)
@@ -381,11 +402,11 @@ test('Plateau • la pile Action permet de piocher une seule fois', async (t) =>
   const { click, press, get, saved } = create(t, fixture())
   await wait(60)
   await press('Reprendre le solo')
-  assert.ok(get('.action-deck').disabled)
+  assert.ok(get('.action-deck').hasAttribute('disabled'))
   await click('.skip')
   await click('.action-deck')
   assert.equal(saved().phase, 'choose')
-  assert.ok(get('.action-deck').disabled)
+  assert.ok(get('.action-deck').hasAttribute('disabled'))
 })
 test('Plateau compact • les vues ne consomment pas le tour et un achat ramène au jeu', async (t) => {
   const { click, press, get, saved } = create(t, fixture())
@@ -429,7 +450,7 @@ test('Fiche adverse • survol, statistiques publiques, équipement et fermeture
   await wait(60)
   await press('Reprendre le solo')
   const rev = saved().rev
-  async function mouse(selector, enter = true) {
+  async function mouse(selector: string, enter = true) {
     get(selector).dispatchEvent(
       new w.PointerEvent(enter ? 'pointerover' : 'pointerout', {
         bubbles: true,
@@ -451,7 +472,7 @@ test('Fiche adverse • survol, statistiques publiques, équipement et fermeture
   assert.equal(profile.querySelectorAll('.profile-item').length, 2)
   assert.equal(profile.querySelectorAll('dt').length, 4)
   assert.equal(
-    profile.querySelector('dd b').textContent,
+    required(profile.querySelector('dd b')).textContent,
     String(rival.s[0] + 1),
   )
   assert.doesNotMatch(
@@ -479,30 +500,33 @@ test('Fiche adverse • survol, statistiques publiques, équipement et fermeture
   assert.equal(saved().rev, rev)
 })
 test('Réseau • les illustrations disparaissent entre les décisions et les manches', async (t) => {
-  const { w, d, press, get } = create(t, null, true)
+  const { w, d, press } = create(t, null, true)
   const g = G.create([0, 1, 2], 2, 2)
-  let poll
+  let poll: (() => unknown) | undefined
   const schedule = w.setTimeout.bind(w)
-  w.setTimeout = (fn, delay, ...args) => {
-    if (delay !== 480) return schedule(fn, delay, ...args)
-    poll = fn
-    return 0
-  }
-  w.fetch = async () => ({
-    json: async () => ({
-      code: 'ABC',
-      key: 'test',
-      view: structuredClone(G.view(g, 0)),
-    }),
+  Object.assign(w, {
+    setTimeout(fn: () => unknown, delay: number, ...args: unknown[]) {
+      if (delay !== 480) return schedule(fn, delay, ...args)
+      poll = fn
+      return 0
+    },
   })
+  w.fetch = async () =>
+    new w.Response(
+      JSON.stringify({
+        code: 'ABC',
+        key: 'test',
+        view: structuredClone(G.view(g, 0)),
+      }),
+    )
   await wait(60)
   await press('Créer une table à deux')
-  async function act(kind) {
+  async function act(kind: string) {
     const who = G.actor(g)
     const index = G.choices(g, who).findIndex((o) => o.kind === kind)
     assert.ok(index >= 0, kind)
     G.step(g, who, index)
-    await poll()
+    await required(poll)()
     await wait(20)
     const illustrated = who !== 0 && ['work', 'train', 'draw'].includes(kind)
     assert.equal(
@@ -521,7 +545,7 @@ test('Réseau • les illustrations disparaissent entre les décisions et les ma
       const kind = round === 1 ? 'work' : round === 2 ? 'train' : 'draw'
       await act(kind)
       if (round === 1 && i === 1) {
-        get('.played-art .mallet')
+        assert.ok(d.querySelector('.played-art .mallet'))
         await wait(1400)
         assert.equal(d.querySelector('.played-art'), null)
       }
@@ -548,7 +572,7 @@ test('V18 • Zikk consulte, choisit la moitié reçue puis celle à céder', as
   assert.deepEqual(state.ps[0].r, [0, 1, 0, 0, 0])
   assert.deepEqual(state.ps[1].r, [3, 0, 0, 0, 0])
   assert.equal(state.ps[0].used, true)
-  assert.equal(state.move.target, 1)
+  assert.equal(required(state.move).target, 1)
 })
 test('Choix des robots en solo, changement de héros et de places', async (t) => {
   const { click, get, d, saved } = create(t)
@@ -559,7 +583,7 @@ test('Choix des robots en solo, changement de héros et de places', async (t) =>
   await click('.hero:last-child')
   assert.equal(d.querySelector('[data-bot="5"]'), null)
   for (const h of [3, 1, 2]) await click('[data-bot="' + h + '"]')
-  assert.ok(get('[data-bot="0"]').disabled)
+  assert.ok(get('[data-bot="0"]').hasAttribute('disabled'))
   await click('.seats button:first-child')
   await click('[data-bot="1"]')
   await click('[data-bot="4"]')
@@ -575,6 +599,7 @@ test('Six salons React, invitation par code et six places humaines', async (t) =
   await wait(90)
   await host.click('.seats button:last-child')
   const humans = host.get('[aria-label="Joueurs humains"]')
+  assert.ok('value' in humans)
   humans.value = '6'
   humans.dispatchEvent(new host.w.Event('change', { bubbles: true }))
   await wait(35)
@@ -586,10 +611,10 @@ test('Six salons React, invitation par code et six places humaines', async (t) =
     const c = clients[j]
     await c.click('.hero:nth-child(' + (j + 1) + ')')
     const input = c.get('.join input')
-    Object.getOwnPropertyDescriptor(
-      c.w.HTMLInputElement.prototype,
-      'value',
-    ).set.call(input, code)
+    required(
+      Object.getOwnPropertyDescriptor(c.w.HTMLInputElement.prototype, 'value')
+        ?.set,
+    ).call(input, code)
     input.dispatchEvent(new c.w.Event('input', { bubbles: true }))
     await wait(30)
     await c.press('Rejoindre')
@@ -615,10 +640,10 @@ test('Le carnet garde les notes du joueur et les mesures après la victoire', as
   await c.press('Reprendre le solo')
   await c.click('.journal summary')
   const note = c.get('.notes textarea')
-  Object.getOwnPropertyDescriptor(
-    c.w.HTMLTextAreaElement.prototype,
-    'value',
-  ).set.call(note, 'Tester la durée')
+  required(
+    Object.getOwnPropertyDescriptor(c.w.HTMLTextAreaElement.prototype, 'value')
+      ?.set,
+  ).call(note, 'Tester la durée')
   note.dispatchEvent(new c.w.Event('input', { bubbles: true }))
   await wait(30)
   await c.click('.journal summary')
@@ -629,7 +654,10 @@ test('Le carnet garde les notes du joueur et les mesures après la victoire', as
   await c.press('Statistiques')
   await c.press('Laboratoire et carnet')
   await c.click('.notebook summary')
-  assert.equal(c.get('.notebook textarea').value, 'Tester la durée')
+  assert.equal(
+    Reflect.get(c.get('.notebook textarea'), 'value'),
+    'Tester la durée',
+  )
   assert.equal(c.d.querySelectorAll('.notebook polyline').length, 3)
   assert.doesNotMatch(JSON.stringify(c.saved()), /Tester la durée/)
 })
@@ -652,13 +680,13 @@ test('Rancune • le joueur peut engager sa carte depuis la main avant la révé
   assert.match(c.get('.decision').textContent, /scellées/)
 })
 test('Les six ultimes et les quatre révélations rendent chacun une seule animation', async (t) => {
-  const { scenes } = await import('../scripts/scenes.mjs')
+  const { scenes } = await import('../scripts/scenes.mts')
   for (const { name, g, selector } of scenes()) {
     const c = create(t, g)
     await wait(60)
     await c.press('Reprendre le solo')
     assert.equal(c.d.querySelectorAll(selector).length, 1, name)
-    if (g.move.pacts)
+    if (g.move?.pacts)
       assert.equal(c.d.querySelectorAll('.reveal span').length, 2)
     else assert.equal(c.d.querySelectorAll('.ult .sigil').length, 8)
   }

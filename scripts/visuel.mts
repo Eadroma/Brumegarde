@@ -1,12 +1,12 @@
-import { executablePath } from './chrome.mjs'
-import { scenes } from './scenes.mjs'
-import { six } from './six.mjs'
+import { executablePath } from './chrome.mts'
+import { scenes } from './scenes.mts'
+import { six } from './six.mts'
 import { chromium } from 'playwright-core'
 import { mkdirSync, writeFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { setTimeout as wait } from 'node:timers/promises'
-import G from '../game.js'
+import * as G from '../engine/rules.mts'
 
 const launch = () =>
   chromium.launch({
@@ -17,13 +17,20 @@ const output = 'resultats/visuel'
 mkdirSync(output, { recursive: true })
 async function run() {
   const browser = await launch()
-  const data = []
-  const errors = []
+  const data: {
+    name: string
+    width: number
+    w: number
+    namesCut: (string | null)[]
+    rows: number
+    missing: string[]
+  }[] = []
+  const errors: string[] = []
   try {
     const page = await browser.newPage()
     page.on('pageerror', (err) => errors.push(err.message))
     page.setDefaultTimeout(15000)
-    async function start(n, width, height) {
+    async function start(n: number, width: number, height: number) {
       const g = G.create(
         [0, 1, 2, 3, 4, 5].slice(0, n),
         1,
@@ -36,7 +43,7 @@ async function run() {
       g.ps[0].hand = [3, 43, 17, 27, 42]
       g.ps[0].r = [1, 2, 0, 3, 1]
       await page.setViewportSize({ width, height })
-      await page.goto(pathToFileURL(resolve('index.html')).href)
+      await page.goto(pathToFileURL(resolve('pages/index.html')).href)
       await page.evaluate(
         (g) => localStorage.setItem('brume18-solo', JSON.stringify(g)),
         g,
@@ -46,7 +53,7 @@ async function run() {
       await page.locator('.land').first().waitFor()
       await page.mouse.move(0, 0)
     }
-    async function snap(name, moving = false) {
+    async function snap(name: string, moving = false) {
       await page.evaluate(() => document.fonts.ready)
       await page.screenshot({
         path: output + '/' + name + '.png',
@@ -55,13 +62,17 @@ async function run() {
       })
       data.push(
         await page.evaluate((name) => {
-          const rect = (el) =>
+          const rect = (el: Element | null) => {
+            if (!el) throw Error()
+            const bounds = el.getBoundingClientRect()
+            return
             Object.fromEntries(
-              ['x', 'y', 'width', 'height'].map((k) => [
+              (['x', 'y', 'width', 'height'] as const).map((k) => [
                 k,
-                Math.round(el.getBoundingClientRect()[k]),
+                Math.round(bounds[k]),
               ]),
             )
+          }
           return {
             name,
             width: innerWidth,
@@ -72,9 +83,9 @@ async function run() {
               .filter((el) => el.scrollWidth > el.clientWidth + 1)
               .map((el) => el.textContent),
             rows: new Set(
-              [...document.querySelectorAll('.players details')].map(
-                (el) => el.offsetTop,
-              ),
+              [
+                ...document.querySelectorAll<HTMLElement>('.players details'),
+              ].map((el) => el.offsetTop),
             ).size,
             missing: [...document.images]
               .filter((el) => el.clientWidth && !el.naturalWidth)
@@ -98,7 +109,7 @@ async function run() {
       )
       console.log(name)
     }
-    async function click(s) {
+    async function click(s: string) {
       await page.locator(s).first().click()
       await page.mouse.move(0, 0)
     }
@@ -109,7 +120,7 @@ async function run() {
       [1366, 768],
     ]) {
       await page.setViewportSize({ width, height })
-      await page.goto(pathToFileURL(resolve('index.html')).href)
+      await page.goto(pathToFileURL(resolve('pages/index.html')).href)
       await click('.seats button:nth-child(2)')
       await click('.profiles summary')
       await click('[data-bot="2"]')
@@ -231,7 +242,9 @@ async function run() {
   const end = Date.now() + 15 * 60 * 1000
   do {
     const current = Math.max(
-      ...['dist/app.js', 'dist/app.css'].map((p) => statSync(p).mtimeMs),
+      ...['pages/dist/app.js', 'pages/dist/app.css'].map(
+        (p) => statSync(p).mtimeMs,
+      ),
     )
     if (current !== stamp) {
       stamp = current

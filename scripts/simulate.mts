@@ -1,5 +1,8 @@
-'use strict'
-const G = require('./game')
+import * as G from '../engine/rules.mts'
+import * as fs from 'node:fs'
+import * as path from 'node:path'
+import { run } from '../engine/simulation.mts'
+
 const plans = [
   'mixte',
   'pacte fixe',
@@ -12,11 +15,11 @@ const plans = [
   'échec',
 ]
 const variants = [{}, { bag: 6 }, { bag: 10 }, { blind: 7 }, { market: 6 }]
-const { run } = require('./engine/simulation.mts')
-function report(n, runs = 300) {
+
+function report(n: number, runs = 300) {
   const rows = [],
     raw = [],
-    success = {},
+    success: Record<string, [number, number]> = {},
     won = Array(6).fill(0),
     appear = Array(6).fill(0),
     neutral = Array(6).fill(0),
@@ -62,7 +65,8 @@ function report(n, runs = 300) {
           }
         }
       }
-      const count = (fn) => games.filter(fn).length
+      const count = (fn: (g: ReturnType<typeof run>) => boolean) =>
+        games.filter(fn).length
       const ref = games.filter((g) => g.ids[0] === 0)
       rows.push([
         n,
@@ -84,15 +88,13 @@ function report(n, runs = 300) {
     }
   return { rows, raw, success, won, appear, neutral, fixed }
 }
-if (require.main === module) {
-  const fs = require('node:fs'),
-    path = require('node:path')
-  const dir = path.join(__dirname, 'resultats', 'v18')
+if (import.meta.main) {
+  const dir = path.join(import.meta.dirname + '/..', 'resultats', 'v18')
   fs.mkdirSync(dir, { recursive: true })
   let runs = Number(process.argv[2] || 300)
   if (!Number.isInteger(runs) || runs < 6 || runs > 5000)
     throw Error('Choisir entre 6 et 5000 parties par série')
-  let summary = [
+  let summary: (string | number)[][] = [
     [
       'places',
       'stratégie du siège 1',
@@ -116,7 +118,7 @@ if (require.main === module) {
       'pioche',
     ],
   ]
-  let all = [
+  let all: (string | number)[][] = [
     [
       'graine',
       'places',
@@ -150,10 +152,10 @@ if (require.main === module) {
       'pioche',
     ],
   ]
-  let tests = [
+  let tests: (string | number)[][] = [
       ['places', 'mode', 'difficulté', 'monstre', 'participations', 'succès'],
     ],
-    heroes = [
+    heroes: (string | number)[][] = [
       [
         'places',
         'monstre',
@@ -169,7 +171,14 @@ if (require.main === module) {
     all.push(...r.raw)
     for (let [k, [count, ok]] of Object.entries(r.success)) {
       let [mode, d, h] = k.split('/')
-      tests.push([n, +mode === 1 ? 'solo' : 'duo', G.levels[d], h, count, ok])
+      tests.push([
+        n,
+        +mode === 1 ? 'solo' : 'duo',
+        G.levels[Number(d)],
+        h,
+        count,
+        ok,
+      ])
     }
     G.heroes.forEach((h, i) =>
       heroes.push([n, h, r.won[i], r.appear[i], r.neutral[i], r.fixed[i]]),
@@ -187,4 +196,4 @@ if (require.main === module) {
       '\ufeff' + rows.map((a) => a.join(';')).join('\n') + '\n',
     )
 }
-module.exports = { run, report }
+export { run, report }

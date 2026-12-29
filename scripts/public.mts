@@ -1,5 +1,5 @@
 import { lstatSync, mkdirSync, readdirSync } from 'node:fs'
-import { copyManifest } from './delivery.mjs'
+import { copyManifest } from './delivery.mts'
 
 mkdirSync('public', { recursive: true })
 if (lstatSync('public').isSymbolicLink() || readdirSync('public').length)

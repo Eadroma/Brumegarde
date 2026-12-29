@@ -1,10 +1,11 @@
+import { required } from './required.mts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { setup } from './shared.mjs'
-import { endpoint } from '../api/table.mjs'
+import { setup } from './shared.mts'
+import { endpoint } from '../api/table.ts'
 import { createBot } from '../engine/bots.mts'
-import G from '../game.js'
+import * as G from '../engine/rules.mts'
 
 test('18 compositions, vues filtrées et sièges stables', async () => {
   for (let n = 3; n <= 6; n++)
@@ -13,16 +14,17 @@ test('18 compositions, vues filtrées et sièges stables', async () => {
       await s.start(h, n)
       for (let i = 0; i < h; i++) {
         const { view, code, watchCode, key } = await s.send(i, 'poll')
+        assert.ok(view)
         assert.equal(key, undefined)
         assert.equal(view.me, i)
         assert.equal(view.ps.length, n)
         assert.equal(view.ps.filter((p) => p.bot).length, n - h)
         assert.equal(view.ps.filter((p) => p.hand).length, 1)
-        assert.equal(view.ps[i].hand.length, 2)
+        assert.equal(required(view.ps[i].hand).length, 2)
         assert.equal(view.seed, null)
         await assert.rejects(s.send(9, 'watch', { code }))
         const spec = await s.send(9, 'watch', { code: watchCode })
-        assert.ok(spec.view.ps.every((p) => !p.hand && !p.r))
+        assert.ok(required(spec.view).ps.every((p) => !p.hand && !p.r))
       }
     }
 })
@@ -47,13 +49,13 @@ test('Dernière place concurrente, confirmation répétée et refus sans mutatio
   )
   assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1)
   assert.match(
-    results.find((r) => r.status === 'rejected').reason.message,
+    required(results.find((r) => r.status === 'rejected')).reason.message,
     /complète/,
   )
   assert.equal(s.conflicts(), 1)
   const ready = { requestId: randomUUID() }
   await Promise.all([s.send(0, 'ready', ready), s.send(0, 'ready', ready)])
-  assert.equal(s.read().room.ready[0], true)
+  assert.equal(required(s.read().room.ready)[0], true)
   const before = s.read()
   await assert.rejects(s.send(1, 'release', { index: 2 }))
   assert.deepEqual(s.read(), before)
@@ -63,7 +65,7 @@ test('Hôte absent après 15 s, reprise et expiration après 12 h', async () => 
   await s.start(2)
   s.tick(15001)
   assert.deepEqual((await s.send(1, 'poll')).absent, [0])
-  assert.equal((await s.send(0, 'poll')).view.me, 0)
+  assert.equal(required((await s.send(0, 'poll')).view).me, 0)
   assert.equal((await s.send(1, 'poll')).offline, false)
   s.tick(43200001)
   await assert.rejects(s.send(0, 'poll'), /introuvable/)
@@ -74,13 +76,14 @@ for (const humans of [1, 2, 6])
     async () => {
       const s = setup()
       await s.start(humans)
-      let offered,
+      let offered: number | undefined,
         duplicate = false,
         raced = false
       for (let j = 0; j < 8000; j++) {
         const {
           room: { g },
         } = s.read()
+        assert.ok(g)
         if (g.phase === 'won') break
         const actor = G.actor(g)
         if (actor >= humans) {
@@ -90,7 +93,7 @@ for (const humans of [1, 2, 6])
           )
           if (!raced) polls.push(s.send(0, 'poll'))
           await Promise.all(polls)
-          assert.equal(s.read().room.g.rev, g.rev + 1)
+          assert.equal(required(s.read().room.g).rev, g.rev + 1)
           raced = true
           continue
         }
@@ -119,22 +122,22 @@ for (const humans of [1, 2, 6])
           await s.send(actor, 'move', cmd)
           duplicate = true
         } else await s.send(actor, 'move', cmd)
-        assert.equal(s.read().room.g.rev, g.rev + 1)
+        assert.equal(required(s.read().room.g).rev, g.rev + 1)
       }
-      const final = s.read().room.g
+      const final = required(s.read().room.g)
       assert.equal(final.phase, 'won')
       assert.ok(duplicate)
       s.tick(16000)
       for (let i = 0; i < humans; i++) {
         const result = await s.send(i, 'poll')
-        assert.equal(result.view.winner, final.winner)
-        assert.equal(result.view.me, i)
+        assert.equal(required(result.view).winner, final.winner)
+        assert.equal(required(result.view).me, i)
         assert.equal(result.frames, final.rev + 1)
-        assert.deepEqual(result.view.timeline, final.timeline)
+        assert.deepEqual(required(result.view).timeline, final.timeline)
         const page = await s.send(i, 'history', { offset: final.rev })
         assert.equal(page.frames[0].winner, final.winner)
         await assert.rejects(s.send(i, 'move', { index: 0, rev: final.rev }))
-        assert.equal(s.read().room.g.rev, final.rev)
+        assert.equal(required(s.read().room.g).rev, final.rev)
       }
     },
   )
@@ -150,13 +153,15 @@ test('POST HTTPS, cookie protégé et panne de stockage', async () => {
     hero: 0,
     requestId: randomUUID(),
   }
-  async function post(url, cmd = body, cookie = '') {
-    const headers = {}
+  async function post(url: string, cmd: unknown = body, cookie = '') {
+    const headers: Record<string, string> = {}
     const res = {
-      setHeader(k, v) {
+      statusCode: 0,
+      value: {} as Record<string, unknown>,
+      setHeader(k: string, v: string) {
         headers[k] = v
       },
-      end(raw) {
+      end(raw: string) {
         this.value = JSON.parse(raw)
       },
     }
@@ -172,7 +177,7 @@ test('POST HTTPS, cookie protégé et panne de stockage', async () => {
     return { headers, status: res.statusCode, value: res.value }
   }
   assert.equal((await post('https://other.invalid')).status, 403)
-  const prepare = async (requestId) =>
+  const prepare = async (requestId: string) =>
     (await post(origin, { op: 'prepare', requestId })).headers[
       'Set-Cookie'
     ].split(';')[0]
@@ -218,7 +223,7 @@ test('Couronne, surplus et dés restent définitifs pour le siège absent au der
     const s = setup()
     await s.start(3, 3)
     const snapshot = s.read(),
-      g = snapshot.room.g
+      g = required(snapshot.room.g)
     g.first = 0
     g.turn = 2
     g.ps[0].r.fill(2)
@@ -234,15 +239,16 @@ test('Couronne, surplus et dés restent définitifs pour le siège absent au der
     )
     for (const kind of ['skip', 'work', 'finish']) {
       const { view } = await s.send(2, 'poll')
+      assert.ok(view)
       const index = view.options.findIndex((o) => o.kind === kind)
       assert.ok(index >= 0)
       await s.send(2, 'move', { index, rev: view.rev })
     }
     const final = (await s.send(2, 'poll')).view
-    assert.equal(final.phase, 'won')
+    assert.equal(required(final).phase, 'won')
     if (ending === 'égalité')
-      assert.ok(final.log.some((line) => line.includes('Départage')))
-    else assert.equal(final.winner, ending === 'seul' ? 0 : 1)
+      assert.ok(required(final).log.some((line) => line.includes('Départage')))
+    else assert.equal(required(final).winner, ending === 'seul' ? 0 : 1)
     s.tick(16000)
     const restored = (await s.send(0, 'poll')).view
     for (const key of [
@@ -253,10 +259,12 @@ test('Couronne, surplus et dés restent définitifs pour le siège absent au der
       'timeline',
       'metrics',
       'rev',
-    ])
-      assert.deepEqual(restored[key], final[key])
+    ] as const)
+      assert.deepEqual(required(restored)[key], required(final)[key])
     const before = s.read()
-    await assert.rejects(s.send(0, 'move', { index: 0, rev: final.rev }))
+    await assert.rejects(
+      s.send(0, 'move', { index: 0, rev: required(final).rev }),
+    )
     assert.deepEqual(s.read(), before)
   }
 })
@@ -277,7 +285,9 @@ test('Deux onglets sans cookie, demandes concurrentes et répétition après ré
   const i = results.findIndex((r) => r.status === 'fulfilled')
   assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1)
   assert.equal(s.conflicts(), 1)
-  const token = results[i].value.token
+  const accepted = results[i]
+  assert.ok(accepted.status === 'fulfilled')
+  const token = accepted.value.token
   for (const cookie of [undefined, token]) {
     const replay = await s.ops[1](commands[i], cookie, 'local')
     assert.equal(replay.body.me, 1)
@@ -312,12 +322,12 @@ test('Présence légère, reprise concurrente et fin sans prolongation', async (
   assert.deepEqual(s.read().room.g, original.room.g)
   s.tick(15001)
   await s.send(0, 'replace', { index: 1 })
-  assert.deepEqual(s.read().room.g.substitutes, [1])
+  assert.deepEqual(required(s.read().room.g).substitutes, [1])
   await s.send(1, 'poll')
-  assert.deepEqual(s.read().room.g.substitutes, [])
+  assert.deepEqual(required(s.read().room.g).substitutes, [])
   const snapshot = s.read()
-  snapshot.room.g.phase = 'won'
-  snapshot.room.g.winner = 0
+  required(snapshot.room.g).phase = 'won'
+  required(snapshot.room.g).winner = 0
   await s.store.save(
     '',
     snapshot.version,
@@ -329,39 +339,49 @@ test('Présence légère, reprise concurrente et fin sans prolongation', async (
   const end = s.read()
   s.tick(43199999)
   for (let i = 0; i < 6; i++)
-    assert.equal((await s.send(i, 'poll')).view.winner, 0)
+    assert.equal(required((await s.send(i, 'poll')).view).winner, 0)
   assert.deepEqual(s.read(), end)
   s.tick(2)
   await assert.rejects(s.send(0, 'poll'), /introuvable/)
 })
 test('Redis simulé, la présence ne réécrit pas le champ state et sa version protège la décision', async (t) => {
-  const { redisStore } = await import('../cloud/store.mjs')
+  const { redisStore } = await import('../cloud/store.mts')
   const fields = new Map()
-  t.mock.method(globalThis, 'fetch', async (_, options) => {
-    const [op, ...args] = JSON.parse(options.body)
-    const reply = (result) => Response.json({ result })
-    if (op === 'HMGET')
-      return reply(args.slice(1).map((k) => fields.get(k) ?? null))
-    assert.equal(op, 'EVAL')
-    const [script, keys, code, version, ...updates] = args
-    assert.match(script, /EXPIRE/)
-    assert.equal(keys, 1)
-    assert.equal(code, 'brume:18:local')
-    if (version !== (fields.get('v') ?? '0')) return reply(0)
-    for (let i = 0; i < updates.length; i += 2)
-      fields.set(updates[i], updates[i + 1])
-    return reply(1)
-  })
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async (_: unknown, options: { body: string }) => {
+      const [op, ...args]: [string, ...string[]] = JSON.parse(options.body)
+      const reply = (result: unknown) => Response.json({ result })
+      if (op === 'HMGET')
+        return reply(args.slice(1).map((k) => fields.get(k) ?? null))
+      assert.equal(op, 'EVAL')
+      const [script, keys, code, version, ...updates] = args
+      assert.match(script, /EXPIRE/)
+      assert.equal(keys, 1)
+      assert.equal(code, 'brume:18:local')
+      if (version !== (fields.get('v') ?? '0')) return reply(0)
+      for (let i = 0; i < updates.length; i += 2)
+        fields.set(updates[i], updates[i + 1])
+      return reply(1)
+    },
+  )
   const store = redisStore('https://local.invalid', randomUUID())
-  const state = { version: 1, room: { last: 10, seen: [10] } }
+  const sample = (version: number, last: number) => ({
+    version,
+    browsers: {},
+    frames: 0,
+    room: { n: 3, ids: [0], keys: ['key'], last, seen: [last] },
+  })
+  const state = sample(1, 10)
   assert.equal(await store.save('local', 0, state, null, null, []), 1)
   const initial = fields.get('state')
   assert.equal(await store.touch('local', 1, { last: 20, seen: [20] }), 1)
   assert.equal(fields.get('state'), initial)
   assert.equal(await store.save('local', 1, state, null, null, []), 0)
   const [snapshot] = await store.read('local', 'x')
-  assert.deepEqual(snapshot, { version: 2, room: { last: 20, seen: [20] } })
-  const next = { version: 3, room: { last: 30, seen: [30] } }
+  assert.deepEqual(snapshot, sample(2, 20))
+  const next = sample(3, 30)
   assert.equal(await store.save('local', 2, next, null, null, []), 1)
   assert.equal(await store.touch('local', 2, { last: 25, seen: [25] }), 0)
   assert.deepEqual((await store.read('local', 'x'))[0], next)

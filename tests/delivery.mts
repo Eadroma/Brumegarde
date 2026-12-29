@@ -10,9 +10,9 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { manifest, copyManifest } from '../scripts/delivery.mjs'
+import { manifest, copyManifest, sourcePath } from '../scripts/delivery.mts'
 
-function listFiles(...args) {
+function listFiles(...args: string[]) {
   return execFileSync('git', ['ls-files', '-z', ...args], { encoding: 'utf8' })
     .split('\0')
     .slice(0, -1)
@@ -30,7 +30,7 @@ assert.deepEqual(
 const assets = manifest('public')
 const generated = ['dist/app.js', 'dist/app.css', 'dist/lab.js']
 for (const file of assets)
-  assert.ok(vercel.includes(file) || generated.includes(file), file)
+  assert.ok(vercel.includes(sourcePath(file)) || generated.includes(file), file)
 for (const file of generated) assert.ok(assets.includes(file), file)
 
 const cwd = process.cwd()
@@ -41,10 +41,10 @@ try {
   writeFileSync(join(project, 'livraison/github.txt'), 'livraison/github.txt\n')
   symlinkSync(project, join(temp, 'back'))
   symlinkSync(temp, join(temp, 'outside'))
-  const prepare = (dest) =>
+  const prepare = (dest: string) =>
     execFileSync(
       process.execPath,
-      [join(cwd, 'scripts/prepare.mjs'), 'github', dest],
+      [join(cwd, 'scripts/prepare.mts'), 'github', dest],
       { cwd: project, stdio: 'pipe' },
     )
   for (const dest of ['internal', '../back/internal']) {
@@ -58,7 +58,10 @@ try {
   process.chdir(temp)
   mkdirSync('livraison')
   mkdirSync('out')
-  symlinkSync('livraison', 'link')
+  mkdirSync('pages')
+  mkdirSync('pages/out')
+  symlinkSync('../livraison', 'pages/link')
+  symlinkSync('../livraison', 'pages/livraison')
   symlinkSync('public.txt', 'livraison/link')
   for (const file of [
     '../test',

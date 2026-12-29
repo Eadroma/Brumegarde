@@ -21,7 +21,7 @@ STUB
 printf '#!/usr/bin/env bash\nexit 0\n' >"$tmp/xdg-open"
 chmod +x "$tmp"/*
 export PATH="$tmp:$PATH"
-./Relancer.sh >/dev/null
-./Relancer.sh >/dev/null
+./scripts/Relancer.sh >/dev/null
+./scripts/Relancer.sh >/dev/null
 grep -q -- '--unit=brumegarde.service' "$tmp/calls"
 grep -q -- 'restart brumegarde.service' "$tmp/calls"

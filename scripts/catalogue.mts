@@ -1,13 +1,18 @@
-'use strict'
-const fs = require('node:fs'),
-  G = require('./game')
+import * as G from '../engine/rules.mts'
+import * as fs from 'node:fs'
+
 const md = fs.readFileSync(
-  __dirname + '/sources/Sans_Foi_ni_Roi_V18_Regles_et_tests.md',
+  import.meta.dirname +
+    '/..' +
+    '/sources/Sans_Foi_ni_Roi_V18_Regles_et_tests.md',
   'utf8',
 )
-const styles = fs.readFileSync(__dirname + '/src/styles/rancune.css', 'utf8')
-require('./scripts/material.cjs')
-const sheet = (name, label) =>
+const styles = fs.readFileSync(
+  import.meta.dirname + '/..' + '/src/styles/rancune.css',
+  'utf8',
+)
+await import('./material.mts')
+const sheet = (name: string, label: string) =>
   `<img src="cartes/v18/${name}.svg" alt="${label}">`
 const replacements = () =>
   group(
@@ -22,11 +27,11 @@ const replacements = () =>
     'Plateaux individuels',
     [2, 4].map((i) => sheet('plateau-' + i, G.heroes[i])),
   )
-const group = (label, content) =>
+const group = (label: string, content: string[]) =>
   '<h2>' + label + '</h2><section>' + content.join('') + '</section>'
-const rawImage = (id, name) =>
+const rawImage = (id: string, name: string) =>
   `<img src="cartes/v16/${id}.jpg" alt="${name}" loading="lazy">`
-const img = (id, name) =>
+const img = (id: string, name: string) =>
   id === 'a20'
     ? `<span class="rancune">${rawImage(id, name)}<span>AVANT LA RÉVÉLATION</span><span>${G.actions[20][1]}</span></span>`
     : rawImage(id, name)
@@ -45,11 +50,13 @@ const challenges = G.lands
     ),
   )
   .join('')
-let groups = [
-  [0, 21, '24 attaques'],
-  [21, 34, '16 défenses'],
-  [34, 52, '20 bonus'],
-]
+let groups = (
+  [
+    [0, 21, '24 attaques'],
+    [21, 34, '16 défenses'],
+    [34, 52, '20 bonus'],
+  ] satisfies [number, number, string][]
+)
   .map(([start, end, title]) =>
     group(
       title,
@@ -70,7 +77,7 @@ groups += group(
   ),
 )
 fs.writeFileSync(
-  __dirname + '/Cartes.html',
+  import.meta.dirname + '/..' + '/pages/Cartes.html',
   `<!doctype html><html lang="fr"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48" /><link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any" /><link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180" /><title>Brumegarde • V18</title><style>
 body{background:#211c34;color:#fff4d7;font:16px/1.45 system-ui;margin:4%}section{display:flex;flex-wrap:wrap;gap:15px}a{color:inherit}article,figure{width:242px;margin:0;box-sizing:border-box;break-inside:avoid}article{padding:7px;text-align:center;background:#fff4df;color:#33232e;border:4px solid var(--territory);border-radius:14px;font-size:14px}img{width:100%;border-radius:12px}article img{height:142px;object-fit:contain}header,strong,article div{display:block;color:white;text-transform:uppercase;background:var(--band);border-radius:5px;padding:3px;font-weight:bold}strong{background:#432f3e}article div{background:#e8d7b8;color:#302138;margin-bottom:4px}p,b{display:block;margin:6px auto}footer,figcaption{font-size:13px}footer{border-top:1px solid #d5ba95;padding-top:6px}
 @media screen{section{justify-content:center}figure,article{transition:transform .18s;scroll-margin-block:100px}figure{padding:5px;border-radius:12px;background:#211c34}}
@@ -114,6 +121,6 @@ for (let line of md.split('\n')) {
   else if (line) body += '<p>' + line.replace(/^- /, '• ') + '</p>'
 }
 fs.writeFileSync(
-  __dirname + '/Regles.html',
+  import.meta.dirname + '/..' + '/pages/Regles.html',
   `<!doctype html><html lang="fr"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48" /><link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any" /><link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180" /><title>Brumegarde · V18</title><style>body{background:#fff5da;color:#31233b;max-width:780px;padding:20px;margin:auto;font:17px/1.5 system-ui}h1,h2,h3{font-family:Georgia}h2{border-top:1px solid #ae964f;padding-top:16px}div{overflow:auto}td{padding:6px;border-bottom:1px solid #dbc591}tr:first-child{background:#302138;color:white}</style><a href="index.html">Jouer</a>　<a href="Cartes.html">Catalogue</a>${body}</html>`,
 )

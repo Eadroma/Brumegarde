@@ -5,7 +5,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import G from '../game.js'
+import * as G from '../engine/rules.mts'
 
 const outfile = 'tests/.board-' + process.pid + '.cjs'
 await build({
@@ -16,7 +16,9 @@ await build({
   outfile,
 })
 const require = createRequire(import.meta.url)
-const { Board } = require('../' + outfile)
+const { Board }: typeof import('../src/board/Board.tsx') = require(
+  '../' + outfile,
+)
 unlinkSync(outfile)
 for (const n of [3, 4, 5, 6])
   test('Rendu des phases de jeu à ' + n + ' jusqu’au trône', () => {
@@ -35,7 +37,28 @@ for (const n of [3, 4, 5, 6])
         const markup = renderToStaticMarkup(
           createElement(Board, {
             v,
-            table: { choose() {}, seed: g.initial, speed: 1 },
+            stats() {},
+            table: {
+              view: v,
+              session: null,
+              paused: false,
+              setPaused() {},
+              setSpeed() {},
+              error: '',
+              setError() {},
+              busy: false,
+              home() {},
+              start() {},
+              watch() {},
+              resume() {},
+              async send() {},
+              canRestore: false,
+              restore() {},
+              isSolo: true,
+              choose() {},
+              seed: g.initial,
+              speed: 1,
+            },
           }),
         )
         assert.doesNotMatch(markup, /undefined|NaN|a-1\.jpg/, phase)
@@ -59,7 +82,9 @@ test('Même graine et conditions initiales, prix du sac variable', async () => {
     packages: 'external',
     outfile,
   })
-  const { newSolo } = require('../' + outfile)
+  const { newSolo }: typeof import('../src/session/storage.ts') = require(
+    '../' + outfile,
+  )
   unlinkSync(outfile)
   const partial = () =>
     newSolo(
@@ -77,6 +102,14 @@ test('Même graine et conditions initiales, prix du sac variable', async () => {
   const h = newSolo(1, 5, { seed: '144', price: 12, fixed: false })
   assert.equal(g.prices.bag, 8)
   assert.equal(h.prices.bag, 12)
-  for (const field of ['deck', 'ps', 'shop', 'piles', 'turn', 'bag', 'seed'])
+  for (const field of [
+    'deck',
+    'ps',
+    'shop',
+    'piles',
+    'turn',
+    'bag',
+    'seed',
+  ] as const)
     assert.deepEqual(g[field], h[field])
 })

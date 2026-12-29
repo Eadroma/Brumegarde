@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48" /><link
+    rel="icon"
+    href="./favicon.svg"
+    type="image/svg+xml"
+    sizes="any"
+  /><link
+    rel="apple-touch-icon"
+    href="./apple-touch-icon.png"
+    sizes="180x180"
+  /><title>Brumegarde • V18</title
+  ><style>
+    body {
+      background: #211c34;
+      color: #fff4d7;
+      font: 16px/1.45 system-ui;
+      margin: 4%;
+    }
+    section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    a {
+      color: inherit;
+    }
+    article,
+    figure {
+      width: 242px;
+      margin: 0;
+      box-sizing: border-box;
+      break-inside: avoid;
+    }
+    article {
+      padding: 7px;
+      text-align: center;
+      background: #fff4df;
+      color: #33232e;
+      border: 4px solid var(--territory);
+      border-radius: 14px;
+      font-size: 14px;
+    }
+    img {
+      width: 100%;
+      border-radius: 12px;
+    }
+    article img {
+      height: 142px;
+      object-fit: contain;
+    }
+    header,
+    strong,
+    article div {
+      display: block;
+      color: white;
+      text-transform: uppercase;
+      background: var(--band);
+      border-radius: 5px;
+      padding: 3px;
+      font-weight: bold;
+    }
+    strong {
+      background: #432f3e;
+    }
+    article div {
+      background: #e8d7b8;
+      color: #302138;
+      margin-bottom: 4px;
+    }
+    p,
+    b {
+      display: block;
+      margin: 6px auto;
+    }
+    footer,
+    figcaption {
+      font-size: 13px;
+    }
+    footer {
+      border-top: 1px solid #d5ba95;
+      padding-top: 6px;
+    }
+    @media screen {
+      section {
+        justify-content: center;
+      }
+      figure,
+      article {
+        transition: transform 0.18s;
+        scroll-margin-block: 100px;
+      }
+      figure {
+        padding: 5px;
+        border-radius: 12px;
+        background: #211c34;
+      }
+    }
+    @media screen and (min-width: 720px) and (min-height: 580px) {
+      section {
+        padding-inline: 48px;
+      }
+      article:is(:hover, :focus-visible),
+      figure:is(:hover, :focus-visible) {
+        position: relative;
+        z-index: 1;
+        transform: scale(1.38);
+        box-shadow: 0 12px 30px #0007;
+      }
+    }
+    .rancune {
+      position: relative;
+      display: block;
+      container-type: inline-size;
+      print-color-adjust: exact;
+    }
+    .rancune img {
+      display: block;
+      width: 100%;
+      border-radius: 3cqw;
+    }
+    .rancune span {
+      position: absolute;
+      inset: 66.4% 3.8% 24.7%;
+      display: grid;
+      place-items: center;
+      font: 800 4.5cqw/1 system-ui;
+      letter-spacing: 0.08cqw;
+      border-radius: 1.6cqw;
+      color: #fff6e3;
+      background: #433348;
+    }
+    .rancune span:last-child {
+      inset: 77.55% 3.8% 2.6%;
+      padding: 1cqw 2cqw;
+      font: 500 4.1cqw/1.14 system-ui;
+      text-align: center;
+      color: #332430;
+      background: #eadaba;
+      border: 0.32cqw solid #bca278;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      figure,
+      article {
+        transition: none;
+      }
+    }
+    @media print {
+      body {
+        color: black;
+        background: white;
+        margin: 0;
+      }
+      section {
+        gap: 3mm;
+      }
+      figure,
+      article {
+        width: 60mm;
+      }
+      h2 {
+        break-before: page;
+      }
+      article {
+        print-color-adjust: exact;
+      }
+    }
+    .kit section > img {
+      width: 242px;
+    }
+    .kit section:last-child > img {
+      width: min(700px, 100%);
+    }
+    @media print {
+      .kit section > img {
+        width: 59mm;
+      }
+      .kit section:last-child > img {
+        width: 165mm;
+        break-inside: avoid;
+      }
+      .kit img {
+        print-color-adjust: exact;
+      }
+      body:has(#remplacements:target) > :not(.kit) {
+        display: none;
+      }
+    }
+  </style>
+  <a href="index.html">← Jouer</a
+  >　<a href="Regles.html">Règlement intégral</a>
+  <a href="#remplacements">Fiches et plateaux à imprimer</a>
+  <h1>Brumegarde · Les 134 cartes V18</h1>
+  <p>
+    Les seuils du règlement V18 remplacent ceux des planches Défi V2. Les
+    annexes V18 précisent les interactions. Chaque modèle d’Action est présenté
+    une fois avec sa quantité.
+  </p>
+  <h2>Volcan</h2>
+  <section>
+    <article tabindex="0" style="--territory: #ba3726; --band: #568649">
+      <header>Facile</header>
+      <b>Le Slime de lave</b
+      ><img src="cartes/v16/d0.jpg" alt="Le Slime de lave" loading="lazy" />
+      <div>Chance</div>
+      <strong>SOLO</strong>
+      <p>Solo > 11　</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −1 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #ba3726; --band: #a67e21">
+      <header>Normale</header>
+      <b>La Salamandre ardente</b
+      ><img
+        src="cartes/v16/d1.jpg"
+        alt="La Salamandre ardente"
+        loading="lazy"
+      />
+      <div>Force</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −1 Action par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #ba3726; --band: #a67e21">
+      <header>Normale</header>
+      <b>Le Champignon explosif</b
+      ><img
+        src="cartes/v16/d2.jpg"
+        alt="Le Champignon explosif"
+        loading="lazy"
+      />
+      <div>Intelligence</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −2 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #ba3726; --band: #a67e21">
+      <header>Normale</header>
+      <b>Le Diablotin farceur</b
+      ><img src="cartes/v16/d3.jpg" alt="Le Diablotin farceur" loading="lazy" />
+      <div>Ruse</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −2 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #ba3726; --band: #b35419">
+      <header>Difficile</header>
+      <b>Le Dragon furieux</b
+      ><img src="cartes/v16/d4.jpg" alt="Le Dragon furieux" loading="lazy" />
+      <div>Force</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 15　Duo > 23</p>
+      <footer>Gain · 2 moitiés + 4 or<br />Échec · −3 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #ba3726; --band: #b35419">
+      <header>Difficile</header>
+      <b>Le Sorcier calciné</b
+      ><img src="cartes/v16/d5.jpg" alt="Le Sorcier calciné" loading="lazy" />
+      <div>Intelligence</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 15　Duo > 23</p>
+      <footer>
+        Gain · 2 moitiés + 4 or<br />Échec · −1 Action et 1 or par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #ba3726; --band: #b35419">
+      <header>Difficile</header>
+      <b>Le Scorpion de braise</b
+      ><img
+        src="cartes/v16/d6.jpg"
+        alt="Le Scorpion de braise"
+        loading="lazy"
+      />
+      <div>Ruse</div>
+      <strong>DUO</strong>
+      <p>　Duo > 23</p>
+      <footer>Gain · 2 moitiés + 4 or<br />Échec · −3 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #ba3726; --band: #983748">
+      <header>Extrême</header>
+      <b>Le Phénix incandescent</b
+      ><img
+        src="cartes/v16/d7.jpg"
+        alt="Le Phénix incandescent"
+        loading="lazy"
+      />
+      <div>Chance</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 17　Duo > 26</p>
+      <footer>
+        Gain · 2 moitiés + 6 or<br />Échec · −2 Actions par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #ba3726; --band: #983748">
+      <header>Extrême</header>
+      <b>Le Golem de magma</b
+      ><img src="cartes/v16/d8.jpg" alt="Le Golem de magma" loading="lazy" />
+      <div>Force</div>
+      <strong>DUO</strong>
+      <p>　Duo > 26</p>
+      <footer>
+        Gain · 2 moitiés + 6 or<br />Échec · −1 équipement par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #ba3726; --band: #7e509d">
+      <header>Légendaire</header>
+      <b>L’Hydre infernale</b
+      ><img src="cartes/v16/d9.jpg" alt="L’Hydre infernale" loading="lazy" />
+      <div>Intelligence</div>
+      <strong>DUO</strong>
+      <p>　Duo > 29</p>
+      <footer>
+        Gain · 2 moitiés + 8 or<br />Échec · −1 moitié libre par joueur
+      </footer>
+    </article>
+  </section>
+  <h2>Forêt</h2>
+  <section>
+    <article tabindex="0" style="--territory: #437646; --band: #568649">
+      <header>Facile</header>
+      <b>Le Champignon somnolent</b
+      ><img
+        src="cartes/v16/d10.jpg"
+        alt="Le Champignon somnolent"
+        loading="lazy"
+      />
+      <div>Chance</div>
+      <strong>SOLO</strong>
+      <p>Solo > 11　</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −1 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #437646; --band: #a67e21">
+      <header>Normale</header>
+      <b>La Mandragore hurlante</b
+      ><img
+        src="cartes/v16/d11.jpg"
+        alt="La Mandragore hurlante"
+        loading="lazy"
+      />
+      <div>Intelligence</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −1 Action par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #437646; --band: #a67e21">
+      <header>Normale</header>
+      <b>Le Renard chapardeur</b
+      ><img
+        src="cartes/v16/d12.jpg"
+        alt="Le Renard chapardeur"
+        loading="lazy"
+      />
+      <div>Ruse</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −2 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #437646; --band: #a67e21">
+      <header>Normale</header>
+      <b>Le Sanglier épineux</b
+      ><img src="cartes/v16/d13.jpg" alt="Le Sanglier épineux" loading="lazy" />
+      <div>Force</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −2 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #437646; --band: #b35419">
+      <header>Difficile</header>
+      <b>La Dryade ensorceleuse</b
+      ><img
+        src="cartes/v16/d14.jpg"
+        alt="La Dryade ensorceleuse"
+        loading="lazy"
+      />
+      <div>Intelligence</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 15　Duo > 23</p>
+      <footer>
+        Gain · 2 moitiés + 4 or<br />Échec · −1 Action et 1 or par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #437646; --band: #b35419">
+      <header>Difficile</header>
+      <b>L’Araignée tisseuse</b
+      ><img src="cartes/v16/d15.jpg" alt="L’Araignée tisseuse" loading="lazy" />
+      <div>Ruse</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 15　Duo > 23</p>
+      <footer>Gain · 2 moitiés + 4 or<br />Échec · −3 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #437646; --band: #b35419">
+      <header>Difficile</header>
+      <b>L’Ours de mousse</b
+      ><img src="cartes/v16/d16.jpg" alt="L’Ours de mousse" loading="lazy" />
+      <div>Force</div>
+      <strong>DUO</strong>
+      <p>　Duo > 23</p>
+      <footer>Gain · 2 moitiés + 4 or<br />Échec · −3 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #437646; --band: #983748">
+      <header>Extrême</header>
+      <b>Le Trèfle maudit</b
+      ><img src="cartes/v16/d17.jpg" alt="Le Trèfle maudit" loading="lazy" />
+      <div>Chance</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 17　Duo > 26</p>
+      <footer>Gain · 2 moitiés + 6 or<br />Échec · −4 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #437646; --band: #983748">
+      <header>Extrême</header>
+      <b>L’Arbre dévoreur</b
+      ><img src="cartes/v16/d18.jpg" alt="L’Arbre dévoreur" loading="lazy" />
+      <div>Chance</div>
+      <strong>DUO</strong>
+      <p>　Duo > 26</p>
+      <footer>
+        Gain · 2 moitiés + 6 or<br />Échec · −1 équipement par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #437646; --band: #7e509d">
+      <header>Légendaire</header>
+      <b>Le Cerf ancestral</b
+      ><img src="cartes/v16/d19.jpg" alt="Le Cerf ancestral" loading="lazy" />
+      <div>Ruse</div>
+      <strong>DUO</strong>
+      <p>　Duo > 29</p>
+      <footer>
+        Gain · 2 moitiés + 8 or<br />Échec · −1 équipement et 1 Action par
+        joueur
+      </footer>
+    </article>
+  </section>
+  <h2>Cryptes</h2>
+  <section>
+    <article tabindex="0" style="--territory: #7d499e; --band: #568649">
+      <header>Facile</header>
+      <b>Le Fantôme peureux</b
+      ><img src="cartes/v16/d20.jpg" alt="Le Fantôme peureux" loading="lazy" />
+      <div>Ruse</div>
+      <strong>SOLO</strong>
+      <p>Solo > 11　</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −1 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #7d499e; --band: #a67e21">
+      <header>Normale</header>
+      <b>Le Squelette maladroit</b
+      ><img
+        src="cartes/v16/d21.jpg"
+        alt="Le Squelette maladroit"
+        loading="lazy"
+      />
+      <div>Force</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −2 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #7d499e; --band: #a67e21">
+      <header>Normale</header>
+      <b>La Momie grincheuse</b
+      ><img src="cartes/v16/d22.jpg" alt="La Momie grincheuse" loading="lazy" />
+      <div>Chance</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −2 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #7d499e; --band: #a67e21">
+      <header>Normale</header>
+      <b>Le Cercueil farceur</b
+      ><img src="cartes/v16/d23.jpg" alt="Le Cercueil farceur" loading="lazy" />
+      <div>Force</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −1 Action par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #7d499e; --band: #b35419">
+      <header>Difficile</header>
+      <b>Le Vampire vaniteux</b
+      ><img src="cartes/v16/d24.jpg" alt="Le Vampire vaniteux" loading="lazy" />
+      <div>Ruse</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 15　Duo > 23</p>
+      <footer>Gain · 2 moitiés + 4 or<br />Échec · −3 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #7d499e; --band: #b35419">
+      <header>Difficile</header>
+      <b>Le Zombie endormi</b
+      ><img src="cartes/v16/d25.jpg" alt="Le Zombie endormi" loading="lazy" />
+      <div>Chance</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 15　Duo > 23</p>
+      <footer>
+        Gain · 2 moitiés + 4 or<br />Échec · −1 Action et 1 or par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #7d499e; --band: #b35419">
+      <header>Difficile</header>
+      <b>Le Squelette chevalier</b
+      ><img
+        src="cartes/v16/d26.jpg"
+        alt="Le Squelette chevalier"
+        loading="lazy"
+      />
+      <div>Ruse</div>
+      <strong>DUO</strong>
+      <p>　Duo > 23</p>
+      <footer>Gain · 2 moitiés + 4 or<br />Échec · −3 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #7d499e; --band: #983748">
+      <header>Extrême</header>
+      <b>Le Crâne flottant</b
+      ><img src="cartes/v16/d27.jpg" alt="Le Crâne flottant" loading="lazy" />
+      <div>Intelligence</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 17　Duo > 26</p>
+      <footer>
+        Gain · 2 moitiés + 6 or<br />Échec · −2 Actions par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #7d499e; --band: #983748">
+      <header>Extrême</header>
+      <b>Le Chien squelettique</b
+      ><img
+        src="cartes/v16/d28.jpg"
+        alt="Le Chien squelettique"
+        loading="lazy"
+      />
+      <div>Intelligence</div>
+      <strong>DUO</strong>
+      <p>　Duo > 26</p>
+      <footer>
+        Gain · 2 moitiés + 6 or<br />Échec · −1 équipement par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #7d499e; --band: #7e509d">
+      <header>Légendaire</header>
+      <b>Le Roi des ossements</b
+      ><img
+        src="cartes/v16/d29.jpg"
+        alt="Le Roi des ossements"
+        loading="lazy"
+      />
+      <div>Intelligence</div>
+      <strong>DUO</strong>
+      <p>　Duo > 29</p>
+      <footer>
+        Gain · 2 moitiés + 8 or<br />Échec · −1 moitié libre par joueur
+      </footer>
+    </article>
+  </section>
+  <h2>Cavernes</h2>
+  <section>
+    <article tabindex="0" style="--territory: #926337; --band: #568649">
+      <header>Facile</header>
+      <b>La Chauve-souris myope</b
+      ><img
+        src="cartes/v16/d30.jpg"
+        alt="La Chauve-souris myope"
+        loading="lazy"
+      />
+      <div>Intelligence</div>
+      <strong>SOLO</strong>
+      <p>Solo > 11　</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −1 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #926337; --band: #a67e21">
+      <header>Normale</header>
+      <b>Le Caillou grognon</b
+      ><img src="cartes/v16/d31.jpg" alt="Le Caillou grognon" loading="lazy" />
+      <div>Intelligence</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −2 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #926337; --band: #a67e21">
+      <header>Normale</header>
+      <b>La Taupe maladroite</b
+      ><img src="cartes/v16/d32.jpg" alt="La Taupe maladroite" loading="lazy" />
+      <div>Chance</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −2 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #926337; --band: #a67e21">
+      <header>Normale</header>
+      <b>Le Rat collectionneur</b
+      ><img
+        src="cartes/v16/d33.jpg"
+        alt="Le Rat collectionneur"
+        loading="lazy"
+      />
+      <div>Ruse</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −1 Action par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #926337; --band: #b35419">
+      <header>Difficile</header>
+      <b>Le Cristal vivant</b
+      ><img src="cartes/v16/d34.jpg" alt="Le Cristal vivant" loading="lazy" />
+      <div>Chance</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 15　Duo > 23</p>
+      <footer>
+        Gain · 2 moitiés + 4 or<br />Échec · −1 Action et 1 or par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #926337; --band: #b35419">
+      <header>Difficile</header>
+      <b>L’Escargot de pierre</b
+      ><img
+        src="cartes/v16/d35.jpg"
+        alt="L’Escargot de pierre"
+        loading="lazy"
+      />
+      <div>Chance</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 15　Duo > 23</p>
+      <footer>Gain · 2 moitiés + 4 or<br />Échec · −3 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #926337; --band: #b35419">
+      <header>Difficile</header>
+      <b>Le Ver des profondeurs</b
+      ><img
+        src="cartes/v16/d36.jpg"
+        alt="Le Ver des profondeurs"
+        loading="lazy"
+      />
+      <div>Force</div>
+      <strong>DUO</strong>
+      <p>　Duo > 23</p>
+      <footer>Gain · 2 moitiés + 4 or<br />Échec · −3 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #926337; --band: #983748">
+      <header>Extrême</header>
+      <b>Le Caméléon des grottes</b
+      ><img
+        src="cartes/v16/d37.jpg"
+        alt="Le Caméléon des grottes"
+        loading="lazy"
+      />
+      <div>Ruse</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 17　Duo > 26</p>
+      <footer>
+        Gain · 2 moitiés + 6 or<br />Échec · −2 Actions par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #926337; --band: #983748">
+      <header>Extrême</header>
+      <b>La Stalactite capricieuse</b
+      ><img
+        src="cartes/v16/d38.jpg"
+        alt="La Stalactite capricieuse"
+        loading="lazy"
+      />
+      <div>Force</div>
+      <strong>DUO</strong>
+      <p>　Duo > 26</p>
+      <footer>
+        Gain · 2 moitiés + 6 or<br />Échec · −1 équipement par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #926337; --band: #7e509d">
+      <header>Légendaire</header>
+      <b>Le Titan de cristal</b
+      ><img src="cartes/v16/d39.jpg" alt="Le Titan de cristal" loading="lazy" />
+      <div>Force</div>
+      <strong>DUO</strong>
+      <p>　Duo > 29</p>
+      <footer>Gain · 2 moitiés + 8 or<br />Échec · −5 or par joueur</footer>
+    </article>
+  </section>
+  <h2>Îles célestes</h2>
+  <section>
+    <article tabindex="0" style="--territory: #68acce; --band: #568649">
+      <header>Facile</header>
+      <b>Le Nuage colérique</b
+      ><img src="cartes/v16/d40.jpg" alt="Le Nuage colérique" loading="lazy" />
+      <div>Force</div>
+      <strong>SOLO</strong>
+      <p>Solo > 11　</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −1 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #68acce; --band: #a67e21">
+      <header>Normale</header>
+      <b>Le Hibou à lunettes</b
+      ><img src="cartes/v16/d41.jpg" alt="Le Hibou à lunettes" loading="lazy" />
+      <div>Intelligence</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −1 Action par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #68acce; --band: #a67e21">
+      <header>Normale</header>
+      <b>Le Cochon ailé</b
+      ><img src="cartes/v16/d42.jpg" alt="Le Cochon ailé" loading="lazy" />
+      <div>Chance</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −2 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #68acce; --band: #a67e21">
+      <header>Normale</header>
+      <b>Le Lutin des vents</b
+      ><img src="cartes/v16/d43.jpg" alt="Le Lutin des vents" loading="lazy" />
+      <div>Ruse</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 13　Duo > 20</p>
+      <footer>Gain · 2 moitiés + 2 or<br />Échec · −2 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #68acce; --band: #b35419">
+      <header>Difficile</header>
+      <b>L’Étoile maladroite</b
+      ><img src="cartes/v16/d44.jpg" alt="L’Étoile maladroite" loading="lazy" />
+      <div>Chance</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 15　Duo > 23</p>
+      <footer>
+        Gain · 2 moitiés + 4 or<br />Échec · −1 Action et 1 or par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #68acce; --band: #b35419">
+      <header>Difficile</header>
+      <b>Le Griffon dodu</b
+      ><img src="cartes/v16/d45.jpg" alt="Le Griffon dodu" loading="lazy" />
+      <div>Force</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 15　Duo > 23</p>
+      <footer>Gain · 2 moitiés + 4 or<br />Échec · −3 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #68acce; --band: #b35419">
+      <header>Difficile</header>
+      <b>Le Mage des nuages</b
+      ><img src="cartes/v16/d46.jpg" alt="Le Mage des nuages" loading="lazy" />
+      <div>Intelligence</div>
+      <strong>DUO</strong>
+      <p>　Duo > 23</p>
+      <footer>Gain · 2 moitiés + 4 or<br />Échec · −3 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #68acce; --band: #983748">
+      <header>Extrême</header>
+      <b>Le Serpent céleste</b
+      ><img src="cartes/v16/d47.jpg" alt="Le Serpent céleste" loading="lazy" />
+      <div>Chance</div>
+      <strong>LIBRE</strong>
+      <p>Solo > 17　Duo > 26</p>
+      <footer>Gain · 2 moitiés + 6 or<br />Échec · −4 or par joueur</footer>
+    </article>
+    <article tabindex="0" style="--territory: #68acce; --band: #983748">
+      <header>Extrême</header>
+      <b>Le Cyclope des tempêtes</b
+      ><img
+        src="cartes/v16/d48.jpg"
+        alt="Le Cyclope des tempêtes"
+        loading="lazy"
+      />
+      <div>Ruse</div>
+      <strong>DUO</strong>
+      <p>　Duo > 26</p>
+      <footer>
+        Gain · 2 moitiés + 6 or<br />Échec · −1 équipement par joueur
+      </footer>
+    </article>
+    <article tabindex="0" style="--territory: #68acce; --band: #7e509d">
+      <header>Légendaire</header>
+      <b>Le Lapin lunaire</b
+      ><img src="cartes/v16/d49.jpg" alt="Le Lapin lunaire" loading="lazy" />
+      <div>Chance</div>
+      <strong>DUO</strong>
+      <p>　Duo > 29</p>
+      <footer>Gain · 2 moitiés + 8 or<br />Échec · −5 or par joueur</footer>
+    </article>
+  </section>
+  <h2>24 attaques</h2>
+  <section>
+    <figure tabindex="0">
+      <img src="cartes/v16/a0.jpg" alt="Les doigts crochus" loading="lazy" />
+      <figcaption>× 2 · Vole une moitié isolée au hasard.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a1.jpg" alt="Le marché truqué" loading="lazy" />
+      <figcaption>
+        × 1 · Échange une moitié isolée choisie contre une moitié adverse isolée
+        au hasard.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a2.jpg" alt="Le coffre indiscret" loading="lazy" />
+      <figcaption>
+        × 1 · Consulte secrètement les moitiés isolées adverses.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a3.jpg" alt="La bourse percée" loading="lazy" />
+      <figcaption>× 2 · Un adversaire perd 3 or.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a4.jpg" alt="Le petit pickpocket" loading="lazy" />
+      <figcaption>× 1 · Vole 2 or à un adversaire.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a5.jpg" alt="L’impôt royal" loading="lazy" />
+      <figcaption>× 1 · Vole 1 or à chaque adversaire.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a6.jpg" alt="La peau de banane" loading="lazy" />
+      <figcaption>× 2 · −2 au prochain résultat personnel adverse.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a7.jpg" alt="La malédiction du dé" loading="lazy" />
+      <figcaption>
+        × 1 · Au prochain défi adverse, relance obligatoire du dé le plus élevé.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/a8.jpg"
+        alt="La potion de faiblesse"
+        loading="lazy"
+      />
+      <figcaption>× 1 · −3 au prochain résultat personnel adverse.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a9.jpg" alt="Le mauvais présage" loading="lazy" />
+      <figcaption>× 1 · Pas de Bonus au prochain défi adverse.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a10.jpg" alt="Le boulet enchanté" loading="lazy" />
+      <figcaption>
+        × 1 · −1 aux deux prochains résultats personnels adverses.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a11.jpg" alt="Le marteau briseur" loading="lazy" />
+      <figcaption>
+        × 1 · L’adversaire défausse un équipement actif de son choix.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a12.jpg" alt="La rouille magique" loading="lazy" />
+      <figcaption>
+        × 1 · Désactive un équipement choisi jusqu’à la fin du prochain tour de
+        son propriétaire.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a13.jpg" alt="L’aimant infernal" loading="lazy" />
+      <figcaption>
+        × 1 · Vole un équipement actif choisi ; équipe-le ou défausse-le.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a14.jpg" alt="La main baladeuse" loading="lazy" />
+      <figcaption>× 1 · Vole une carte Action adverse au hasard.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/a15.jpg"
+        alt="Le parchemin enflammé"
+        loading="lazy"
+      />
+      <figcaption>
+        × 1 · L’adversaire défausse une carte Action de son choix.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a16.jpg" alt="Le miroir indiscret" loading="lazy" />
+      <figcaption>
+        × 1 · Consulte la main adverse et choisis une carte à défausser.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a17.jpg" alt="Le traître démasqué" loading="lazy" />
+      <figcaption>
+        × 1 · Après duo réussi, fidèle contre traître : vole jusqu’à 4 or au
+        traître.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/a18.jpg"
+        alt="Le contrat empoisonné"
+        loading="lazy"
+      />
+      <figcaption>
+        × 1 · Après duo réussi, deux fidèles : récupère aussi la part d’or du
+        partenaire.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a19.jpg" alt="La langue de vipère" loading="lazy" />
+      <figcaption>
+        × 1 · L’adversaire ne peut inviter de partenaire lors de son prochain
+        défi.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <span class="rancune"
+        ><img
+          src="cartes/v16/a20.jpg"
+          alt="La rancune éternelle"
+          loading="lazy"
+        /><span>AVANT LA RÉVÉLATION</span
+        ><span
+          >À ton tour, joue cette carte avec Fidélité avant la révélation. Si
+          ton partenaire trahit, il perd 3 or. Sinon, défausse sans effet.</span
+        ></span
+      >
+      <figcaption>
+        × 1 · À ton tour, joue cette carte avec Fidélité avant la révélation. Si
+        ton partenaire trahit, il perd 3 or. Sinon, défausse sans effet.
+      </figcaption>
+    </figure>
+  </section>
+  <h2>16 défenses</h2>
+  <section>
+    <figure tabindex="0">
+      <img src="cartes/v16/a21.jpg" alt="Pas touche !" loading="lazy" />
+      <figcaption>× 2 · Annule le vol d’une moitié isolée.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a22.jpg" alt="Le cadenas enchanté" loading="lazy" />
+      <figcaption>× 1 · Annule un échange forcé de moitié.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a23.jpg" alt="Le coffre inviolable" loading="lazy" />
+      <figcaption>× 1 · Empêche la consultation des moitiés.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a24.jpg" alt="La bourse blindée" loading="lazy" />
+      <figcaption>× 2 · Annule une attaque de perte ou vol d’or.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/a25.jpg"
+        alt="Le bouclier du pauvre"
+        loading="lazy"
+      />
+      <figcaption>
+        × 1 · Réduit de 3 or une perte ou un vol causé par une attaque.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/a26.jpg"
+        alt="Le talisman protecteur"
+        loading="lazy"
+      />
+      <figcaption>× 2 · Annule un sabotage de défi.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a27.jpg" alt="Le contre-sort" loading="lazy" />
+      <figcaption>× 1 · Annule un sabotage de défi et gagne 1 or.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/a28.jpg"
+        alt="L’armure indestructible"
+        loading="lazy"
+      />
+      <figcaption>
+        × 1 · Annule destruction ou désactivation d’équipement.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/a29.jpg"
+        alt="La chaîne de sécurité"
+        loading="lazy"
+      />
+      <figcaption>× 1 · Annule le vol d’équipement.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/a30.jpg"
+        alt="Le grimoire verrouillé"
+        loading="lazy"
+      />
+      <figcaption>
+        × 1 · Annule une défausse forcée de cartes Action.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a31.jpg" alt="La cape du secret" loading="lazy" />
+      <figcaption>
+        × 1 · Annule consultation ou vol de cartes Action.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a32.jpg" alt="Retour à l’envoyeur" loading="lazy" />
+      <figcaption>
+        × 1 · Annule une attaque à cible unique ; renvoie perte d’or ou malus à
+        son auteur.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a33.jpg" alt="Le hérisson vengeur" loading="lazy" />
+      <figcaption>
+        × 1 · Annule l’attaque contre toi ; son auteur perd 2 or.
+      </figcaption>
+    </figure>
+  </section>
+  <h2>20 bonus</h2>
+  <section>
+    <figure tabindex="0">
+      <img src="cartes/v16/a34.jpg" alt="Le coup de pouce" loading="lazy" />
+      <figcaption>× 2 · +2 au résultat personnel après les dés.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/a35.jpg"
+        alt="La potion de puissance"
+        loading="lazy"
+      />
+      <figcaption>× 1 · +3 au résultat de Force.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a36.jpg" alt="Le cerveau magique" loading="lazy" />
+      <figcaption>× 1 · +3 au résultat d’Intelligence.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a37.jpg" alt="La ruse du renard" loading="lazy" />
+      <figcaption>× 1 · +3 au résultat de Ruse.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a38.jpg" alt="Le trèfle miraculeux" loading="lazy" />
+      <figcaption>× 1 · +3 au résultat de Chance.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a39.jpg" alt="La seconde chance" loading="lazy" />
+      <figcaption>× 2 · Relance un dé ; garde le nouveau.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a40.jpg" alt="Le double ou rien" loading="lazy" />
+      <figcaption>× 1 · Relance les deux dés ; garde les nouveaux.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a41.jpg" alt="Le dé enchanté" loading="lazy" />
+      <figcaption>× 1 · Relance un dé ; garde le meilleur.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a42.jpg" alt="La bourse oubliée" loading="lazy" />
+      <figcaption>× 1 · Reçois 3 or.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a43.jpg" alt="Le trésor du lutin" loading="lazy" />
+      <figcaption>× 1 · Reçois 4 or.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a44.jpg" alt="La prime du héros" loading="lazy" />
+      <figcaption>
+        × 1 · Après défi réussi, reçois 3 or supplémentaires.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a45.jpg" alt="Le cadeau du destin" loading="lazy" />
+      <figcaption>× 1 · Pioche gratuitement une moitié du sac.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a46.jpg" alt="Le marchand ambulant" loading="lazy" />
+      <figcaption>× 1 · Paie 5 or pour une moitié du sac.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/a47.jpg"
+        alt="Le grimoire du savoir"
+        loading="lazy"
+      />
+      <figcaption>
+        × 1 · Pioche 3 Action, garde 2, replace le reste sous la pioche.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a48.jpg" alt="La boule de cristal" loading="lazy" />
+      <figcaption>
+        × 1 · Avant l’action principale, consulte le premier défi des cinq
+        territoires.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a49.jpg" alt="Le hibou espion" loading="lazy" />
+      <figcaption>
+        × 1 · Consulte secrètement la main Action adverse.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a50.jpg" alt="Le maître d’armes" loading="lazy" />
+      <figcaption>× 1 · +1 permanent à une statistique, maximum 7.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/a51.jpg" alt="Le marchand fou" loading="lazy" />
+      <figcaption>
+        × 1 · Réduit de 3 or le prochain achat d’équipement ce tour.
+      </figcaption>
+    </figure>
+  </section>
+  <h2>24 équipements</h2>
+  <section>
+    <figure tabindex="0">
+      <img src="cartes/v16/e0.jpg" alt="L’épée rouillée" loading="lazy" />
+      <figcaption>Force +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/e1.jpg"
+        alt="Le marteau du forgeron"
+        loading="lazy"
+      />
+      <figcaption>Force +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e2.jpg" alt="Les gants de l’ogre" loading="lazy" />
+      <figcaption>Force +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e3.jpg" alt="La hache du colosse" loading="lazy" />
+      <figcaption>Force +2</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/e4.jpg"
+        alt="Les lunettes du savant"
+        loading="lazy"
+      />
+      <figcaption>Intelligence +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e5.jpg" alt="Le chapeau du sorcier" loading="lazy" />
+      <figcaption>Intelligence +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e6.jpg" alt="Le bâton des runes" loading="lazy" />
+      <figcaption>Intelligence +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e7.jpg" alt="Le grimoire ancestral" loading="lazy" />
+      <figcaption>Intelligence +2</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e8.jpg" alt="La dague du voleur" loading="lazy" />
+      <figcaption>Ruse +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/e9.jpg"
+        alt="Les bottes silencieuses"
+        loading="lazy"
+      />
+      <figcaption>Ruse +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e10.jpg" alt="Le masque du bandit" loading="lazy" />
+      <figcaption>Ruse +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e11.jpg" alt="La cape des ombres" loading="lazy" />
+      <figcaption>Ruse +2</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e12.jpg" alt="Le fer à cheval" loading="lazy" />
+      <figcaption>Chance +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e13.jpg" alt="La patte de lapin" loading="lazy" />
+      <figcaption>Chance +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/e14.jpg"
+        alt="La pièce porte-bonheur"
+        loading="lazy"
+      />
+      <figcaption>Chance +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e15.jpg" alt="Le dé du destin" loading="lazy" />
+      <figcaption>Chance +2</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e16.jpg" alt="Le bouclier runique" loading="lazy" />
+      <figcaption>Force +1, Intelligence +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e17.jpg" alt="L’arc du chasseur" loading="lazy" />
+      <figcaption>Force +1, Ruse +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/e18.jpg"
+        alt="Le monocle divinatoire"
+        loading="lazy"
+      />
+      <figcaption>Intelligence +1, Chance +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e19.jpg" alt="La bague du filou" loading="lazy" />
+      <figcaption>Ruse +1, Chance +1</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img src="cartes/v16/e20.jpg" alt="La pioche du mineur" loading="lazy" />
+      <figcaption>
+        Travailler rapporte +1 or (6 or, ou 7 pour Torgal).
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/e21.jpg"
+        alt="Le manuel d’apprentissage"
+        loading="lazy"
+      />
+      <figcaption>S’entraîner coûte 3 or au lieu de 4.</figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/e22.jpg"
+        alt="La boussole enchantée"
+        loading="lazy"
+      />
+      <figcaption>
+        Une fois par tour personnel, avant l’action principale, consulte
+        secrètement le premier défi d’un territoire sans le déplacer.
+      </figcaption>
+    </figure>
+    <figure tabindex="0">
+      <img
+        src="cartes/v16/e23.jpg"
+        alt="L’armure de la dernière chance"
+        loading="lazy"
+      />
+      <figcaption>
+        Réduit de 1 or la sanction financière d’un défi échoué, même comme
+        invité.
+      </figcaption>
+    </figure>
+  </section>
+  <div class="kit" id="remplacements">
+    <h2>Personnages · rectos</h2>
+    <section>
+      <img src="cartes/v18/fiche-2.svg" alt="Zikk" /><img
+        src="cartes/v18/fiche-4.svg"
+        alt="Torgal"
+      />
+    </section>
+    <h2>Verso commun · 6 exemplaires</h2>
+    <section>
+      <img src="cartes/v18/memo.svg" alt="Mon tour" /><img
+        src="cartes/v18/memo.svg"
+        alt="Mon tour"
+      /><img src="cartes/v18/memo.svg" alt="Mon tour" /><img
+        src="cartes/v18/memo.svg"
+        alt="Mon tour"
+      /><img src="cartes/v18/memo.svg" alt="Mon tour" /><img
+        src="cartes/v18/memo.svg"
+        alt="Mon tour"
+      />
+    </section>
+    <h2>Plateaux individuels</h2>
+    <section>
+      <img src="cartes/v18/plateau-2.svg" alt="Zikk" /><img
+        src="cartes/v18/plateau-4.svg"
+        alt="Torgal"
+      />
+    </section>
+  </div>
+</html>
