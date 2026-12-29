@@ -1,3 +1,4 @@
+import { integers } from '../../engine/validation.mts'
 import { landscapes } from './landscapes.ts'
 import { useEffect, useRef, useState } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
@@ -107,7 +108,7 @@ export function Sound({
   const [enabled, set] = useState(false),
     [vol, change] = useState(() => {
       const [music = 20, effects = 45, ambience = 33] =
-        load<number[]>('volume') ?? []
+        load('volume', integers) ?? []
       return [music, effects, ambience]
     })
   const [unavailable, fail] = useState(false)

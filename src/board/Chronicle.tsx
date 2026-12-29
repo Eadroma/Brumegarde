@@ -1,3 +1,4 @@
+import { replay } from '../../engine/validation.mts'
 import { useEffect, useState } from 'react'
 import { Crown, Pause, Play } from 'lucide-react'
 import type { Frame } from '../../engine/history.mts'
@@ -216,7 +217,7 @@ export function Replay({ frames }: { frames: Frame[] }) {
 }
 export function ReplayButton({ frames }: { frames?: Frame[] }) {
   const [open, toggle] = useState(false)
-  const [saved] = useState(() => (frames ? null : load<Frame[]>('replay')))
+  const [saved] = useState(() => (frames ? null : load('replay', replay)))
   const list = frames ?? saved
   if (!list?.length) return null
   return (

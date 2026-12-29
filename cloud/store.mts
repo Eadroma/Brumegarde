@@ -1,3 +1,4 @@
+import { frameValue } from '../engine/validation.mts'
 import { type Room, record, isRoom, integers } from '../engine/table.mts'
 import type { Frame } from '../engine/history.mts'
 export interface Snapshot {
@@ -32,15 +33,6 @@ function snapshotValue(x: unknown): x is Snapshot {
     Number.isSafeInteger(x.frames) &&
     record(x.browsers) &&
     Object.values(x.browsers).every((b) => typeof b === 'string')
-  )
-}
-function frameValue(x: unknown): x is Frame {
-  return (
-    record(x) &&
-    Number.isSafeInteger(x.rev) &&
-    Array.isArray(x.party) &&
-    integers(x.stock) &&
-    Array.isArray(x.market)
   )
 }
 // One Redis hash per room. Compare the room version, not just the game's revision.

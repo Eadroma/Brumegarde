@@ -1,3 +1,11 @@
+import {
+  gameState,
+  record,
+  replay,
+  integers,
+  strings,
+  visibleBoard,
+} from '../../engine/validation.mts'
 import { completeReplay, finalResult } from '../statistics/results.mts'
 import { writeResult } from '../statistics/database.ts'
 import { archive } from '../statistics/records.ts'
@@ -25,16 +33,42 @@ type Reply = Credentials & {
   offline?: boolean
   error?: string
 }
-type Command =
-  | 'release'
-  | 'ready'
-  | 'leave'
-  | 'replace'
-  | 'join'
-  | 'create'
-  | 'poll'
-  | 'move'
-  | 'watch'
+type Command = import('../../engine/table.mts').Command['op']
+function credentialsValue(x: unknown): x is Credentials {
+  return (
+    record(x) &&
+    typeof x.code === 'string' &&
+    (x.key === undefined || typeof x.key === 'string')
+  )
+}
+function replyValue(x: unknown): x is Reply {
+  return (
+    record(x) &&
+    (x.view === undefined || visibleBoard(x.view)) &&
+    (x.frames === undefined || Number.isSafeInteger(x.frames)) &&
+    ['seats', 'bots', 'absent', 'substitutes'].every(
+      (k) => x[k] === undefined || integers(x[k]),
+    ) &&
+    (x.ready === undefined ||
+      (Array.isArray(x.ready) &&
+        x.ready.every((v) => typeof v === 'boolean'))) &&
+    (x.urls === undefined || strings(x.urls)) &&
+    credentialsValue(x)
+  )
+}
+function reservationValue(x: unknown): x is Reservation {
+  return (
+    record(x) &&
+    (x.op === 'create' || x.op === 'join') &&
+    typeof x.requestId === 'string' &&
+    typeof x.browser === 'string' &&
+    typeof x.until === 'number' &&
+    record(x.params) &&
+    Object.values(x.params).every(
+      (p) => typeof p === 'string' || typeof p === 'number' || integers(p),
+    )
+  )
+}
 const secure = location.protocol === 'https:'
 export const network = location.protocol.startsWith('http')
 // LAN seats are independent per tab. Keep the existing shared record for
@@ -44,12 +78,15 @@ function savedSeat(): Credentials | null {
   if (!secure && network) {
     try {
       const raw = sessionStorage.getItem(lanSeat)
-      if (raw !== null) return JSON.parse(raw)
+      if (raw !== null) {
+        const value: unknown = JSON.parse(raw)
+        return credentialsValue(value) ? value : null
+      }
     } catch {
       return null
     }
   }
-  return load<Credentials>('session')
+  return load('session', credentialsValue)
 }
 function rememberSeat(seat: Credentials | null, previous?: Credentials | null) {
   if (!secure && network) {
@@ -58,7 +95,7 @@ function rememberSeat(seat: Credentials | null, previous?: Credentials | null) {
     } catch {
       return false
     }
-    if (!seat && load<Credentials>('session')?.key !== previous?.key)
+    if (!seat && load('session', credentialsValue)?.key !== previous?.key)
       return true
   }
   save('session', seat)
@@ -148,8 +185,8 @@ export function useTable() {
       try {
         const data = sessionStorage.getItem(pendingKey)
         if (data) {
-          const r: Reservation = JSON.parse(data)
-          if (r.until > Date.now() && (r.op === 'join' || r.op === 'create'))
+          const r: unknown = JSON.parse(data)
+          if (reservationValue(r) && r.until > Date.now())
             void send(r.op, r.params, r.requestId, 0, r)
           else {
             sessionStorage.removeItem(pendingKey)
@@ -203,7 +240,7 @@ export function useTable() {
     }
   }
   function resume() {
-    const g = load<Game.GameState>('solo')
+    const g = load('solo', gameState)
     if (g) {
       home()
       publish(g)
@@ -265,7 +302,8 @@ export function useTable() {
           body: JSON.stringify({ op: 'prepare', requestId }),
           signal: c.signal,
         })
-        if (!preparation.ok || !(await preparation.json()).prepared)
+        const proof: unknown = await preparation.json()
+        if (!preparation.ok || !record(proof) || proof.prepared !== true)
           throw Error()
         if (controller.current !== c) return
         reservation = {
@@ -292,7 +330,12 @@ export function useTable() {
         signal: c.signal,
       })
       if (response.status >= 500) throw Error()
-      const result: Reply = await response.json()
+      const payload: unknown = await response.json()
+      let result: Reply
+      if (record(payload) && typeof payload.error === 'string')
+        result = { code: '', error: payload.error }
+      else if (replyValue(payload)) result = payload
+      else throw Error('Réponse de table invalide')
       if (controller.current !== c) return
       if (reservation && (response.ok || response.status === 400)) {
         if (response.ok && result.code) save('session', { code: result.code })
@@ -329,8 +372,16 @@ export function useTable() {
             }),
             signal: AbortSignal.any([c.signal, AbortSignal.timeout(7500)]),
           })
-          const part = await page.json()
-          if (!page.ok || !part.frames?.length) throw Error()
+          const part: unknown = await page.json()
+          if (
+            !page.ok ||
+            !record(part) ||
+            !replay(part.frames) ||
+            !part.frames.length ||
+            part.frames.length > 60 ||
+            part.frames.length + frames.length > result.frames
+          )
+            throw Error()
           frames.push(...part.frames)
         }
         if (controller.current !== c) return

@@ -20,6 +20,7 @@ engine/simulation.mts
 engine/strategy.mts
 engine/table.mts
 engine/trade.mts
+engine/validation.mts
 engine/variants.mts
 livraison/public.txt
 package-lock.json

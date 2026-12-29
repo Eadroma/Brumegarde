@@ -1,3 +1,5 @@
+import { gameState, integers, record } from './validation.mts'
+export { record, integers } from './validation.mts'
 import * as G from './rules.mts'
 import type { GameState } from './rules.mts'
 import { completeRoster, validateBots } from './roster.mts'
@@ -200,12 +202,6 @@ export function updateRoom(r: Room, cmd: Command, now: number, random: Random) {
   }
 }
 
-export function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-export function integers(value: unknown): value is number[] {
-  return Array.isArray(value) && value.every(Number.isSafeInteger)
-}
 export function isRoom(value: unknown): value is Room {
   if (
     !record(value) ||
@@ -225,17 +221,7 @@ export function isRoom(value: unknown): value is Room {
   )
     return false
   const g = value.g
-  return (
-    g === undefined ||
-    (record(g) &&
-      g.version === 18 &&
-      Array.isArray(g.ps) &&
-      g.ps.length === value.n &&
-      typeof g.phase === 'string' &&
-      Number.isInteger(g.rev) &&
-      Array.isArray(g.stock) &&
-      (!g.timeline || Array.isArray(g.timeline)))
-  )
+  return g === undefined || (gameState(g) && g.ps.length === value.n)
 }
 export function operation(op: unknown): op is Command['op'] {
   return (
@@ -265,7 +251,13 @@ export function command(
       v === undefined || (typeof v === 'number' && Number.isSafeInteger(v)),
       'Requête invalide',
     )
-    return v ?? NaN
+    const mandatory =
+      (name === 'n' && op === 'create') ||
+      (name === 'hero' && (op === 'create' || op === 'join')) ||
+      (name === 'index' && ['release', 'move', 'replace'].includes(op)) ||
+      (name === 'rev' && op === 'move')
+    valid(!mandatory || v !== undefined, 'Requête invalide')
+    return v ?? 0
   }
   valid(
     (profiles === undefined || integers(profiles)) &&

@@ -528,6 +528,11 @@ test('Réseau • les illustrations disparaissent entre les décisions et les ma
     G.step(g, who, index)
     await required(poll)()
     await wait(20)
+    if (kind === 'skip' && who === 0)
+      await until(
+        () => d.querySelector('.decision .choices .action-art'),
+        'choix disponibles après actualisation',
+      )
     const illustrated = who !== 0 && ['work', 'train', 'draw'].includes(kind)
     assert.equal(
       d.querySelectorAll('.played-art').length,

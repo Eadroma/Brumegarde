@@ -1,3 +1,4 @@
+import { strings, integers, record } from '../../engine/validation.mts'
 import { completeReplay } from './results.mts'
 import type { View } from '../../engine/rules.mts'
 import { load, save } from '../session/storage.ts'
@@ -56,6 +57,17 @@ export function summarize(v: View) {
   }
 }
 export type RecordSummary = ReturnType<typeof summarize>
+function summaryValue(x: unknown): x is RecordSummary {
+  return (
+    record(x) &&
+    typeof x.id === 'string' &&
+    integers(x.players) &&
+    integers(x.cards) &&
+    Array.isArray(x.waits) &&
+    Array.isArray(x.points) &&
+    x.points.every(integers)
+  )
+}
 export function archive(v: View) {
   if (
     !completeReplay(v) ||
@@ -66,12 +78,12 @@ export function archive(v: View) {
   )
     return true
   const row = summarize(v)
-  const index = load<string[]>('records') ?? []
+  const index = load('records', strings) ?? []
   const known = index.includes(row.id)
   // Les anciennes fiches sans frameCount ont pu être créées avant pagination.
   if (
     known &&
-    load<RecordSummary>('match-' + row.id)?.frameCount === row.frameCount
+    load('match-' + row.id, summaryValue)?.frameCount === row.frameCount
   )
     return true
   if (
@@ -83,7 +95,7 @@ export function archive(v: View) {
   return true
 }
 export function records() {
-  return (load<string[]>('records') ?? [])
-    .map((id) => load<RecordSummary>('match-' + id))
+  return (load('records', strings) ?? [])
+    .map((id) => load('match-' + id, summaryValue))
     .filter((r): r is RecordSummary => !!r)
 }

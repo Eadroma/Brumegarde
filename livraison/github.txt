@@ -28,6 +28,7 @@ engine/simulation.mts
 engine/strategy.mts
 engine/table.mts
 engine/trade.mts
+engine/validation.mts
 engine/variants.mts
 livraison/github.txt
 livraison/public.txt
