@@ -39,18 +39,20 @@ jobs:
         run: |
           npm run format:check
           npm run lint
+          npm run typecheck
           npm run test:complet
           bash tests/relaunch.sh
       - if: matrix.suite == 'Public'
         run: |
-          node tests/delivery.mjs
+          node tests/delivery.mts
           npm run build:public
-          node scripts/prepare.mjs vercel "$RUNNER_TEMP/vercel"
+          node scripts/prepare.mts vercel "$RUNNER_TEMP/vercel"
           (
             cd "$RUNNER_TEMP/vercel"
             npm ci --include=dev --ignore-scripts --no-audit
             npm run build:public
           )
           diff -qr public "$RUNNER_TEMP/vercel/public"
-          node scripts/secure-browser.mjs
+          node tests/function.mts "$RUNNER_TEMP/vercel"
+          node scripts/secure-browser.mts
       - run: git diff --exit-code HEAD
