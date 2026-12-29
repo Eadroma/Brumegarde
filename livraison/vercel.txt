@@ -232,5 +232,6 @@ tsconfig.base.json
 tsconfig.engine.json
 tsconfig.json
 tsconfig.node.json
+tsconfig.tools.json
 tsconfig.worker.json
 vercel.json

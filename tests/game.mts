@@ -1,3 +1,4 @@
+import { gameState, record } from '../engine/validation.mts'
 import { required } from './required.mts'
 import * as G from '../engine/rules.mts'
 import * as S from '../engine/simulation.mts'
@@ -279,7 +280,10 @@ test('Serveur HTTP en mémoire • pages et requêtes JSON', async () => {
     })
     assert.equal(status, 200, url)
     assert.ok(body.length)
-    if (post) assert.ok(JSON.parse(body).waiting)
+    if (post) {
+      const reply: unknown = JSON.parse(body)
+      assert.ok(record(reply) && reply.waiting)
+    }
   }
 })
 test('Les 50 défis et les fréquences des 84 autres cartes', () => {
@@ -492,7 +496,8 @@ test('Une seule carte de l’achat à la fin du tour, y compris après rechargem
   assert.ok(!has(g, 'card'))
   act(g, 'skip')
   assert.ok(!has(g, 'card'))
-  const saved = JSON.parse(JSON.stringify(g))
+  const saved: unknown = JSON.parse(JSON.stringify(g))
+  assert.ok(gameState(saved))
   toDice(saved)
   for (let kind of ['boost', 'reroll', 'roll', 'card'])
     assert.ok(!has(saved, kind))
@@ -577,8 +582,15 @@ function benchConfig(n = 4, runs = 300) {
   }
 }
 test('Les bilans reproduisent les 1 200 parties de référence après correction de la Rancune', () => {
-  const baseline: S.Report[] = JSON.parse(
+  const baseline: unknown = JSON.parse(
     fs.readFileSync('tests/rancune.json', 'utf8'),
+  )
+  assert.ok(
+    Array.isArray(baseline) &&
+      baseline.every(
+        (r: unknown): r is { config: { n: number } } =>
+          record(r) && record(r.config) && typeof r.config.n === 'number',
+      ),
   )
   assert.deepEqual(
     baseline.map((r) => r.config.n),
@@ -1534,7 +1546,8 @@ test('Rancune éternelle • active avant révélation seulement, protégée dan
           assert.equal(required(v.move).pacts, undefined)
           assert.doesNotMatch(JSON.stringify(v), /grudge|rancune/i)
         }
-        const restored = JSON.parse(JSON.stringify(g))
+        const restored: unknown = JSON.parse(JSON.stringify(g))
+        assert.ok(gameState(restored))
         act(restored, 'pact', betray, 1)
         act(g, 'pact', betray, 1)
         assert.deepEqual(restored.ps, g.ps)
@@ -1716,4 +1729,42 @@ test('Les gardes reconnaissent les sauvegardes V18 et refusent les structures co
   assert.ok(!replay([{ party: [], rev: 0 }]))
   assert.ok(reportValue(S.blank(benchConfig())))
   assert.ok(!reportValue({ config: {} }))
+})
+test('Depuis le dossier parent, le serveur reprend le salon de 0f09b47 et refuse les données corrompues', async () => {
+  const root = process.cwd()
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'brume-legacy-'))
+  try {
+    const raw = fs.readFileSync('tests/legacy-room.json', 'utf8')
+    const old: unknown = JSON.parse(raw)
+    assert.ok(record(old))
+    fs.writeFileSync(path.join(dir, '12345678.json'), raw)
+    fs.writeFileSync(
+      path.join(dir, 'ABCDEF12.json'),
+      JSON.stringify({ ...old, bots: {} }),
+    )
+    process.chdir(path.dirname(root))
+    restore(dir, 1001)
+    assert.throws(() => api({ op: 'join', code: 'ABCDEF12', hero: 1 }, 1002))
+    assert.ok(
+      api({ op: 'poll', code: '12345678', key: 'legacy-seat' }, 1002).waiting,
+    )
+    assert.ok(api({ op: 'join', code: '12345678', hero: 1 }, 1003).waiting)
+    for (const url of ['/', '/Regles.html', '/favicon.ico', '/dist/app.js']) {
+      let status = 0
+      await handler(
+        { method: 'GET', url },
+        {
+          writeHead(n) {
+            status = n
+          },
+          end() {},
+        },
+      )
+      assert.equal(status, 200, url)
+    }
+  } finally {
+    process.chdir(root)
+    restore(null)
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })

@@ -106,6 +106,8 @@ export function redisStore(
           !Number.isSafeInteger(snapshot.version) ||
           !record(update) ||
           !integers(update.seen) ||
+          update.seen.length !== snapshot.room.keys.length ||
+          !Number.isSafeInteger(update.last) ||
           typeof update.last !== 'number'
         )
           throw Error()

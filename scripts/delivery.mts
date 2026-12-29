@@ -21,7 +21,7 @@ export function copyManifest(target: string, output: string) {
   const sources = files.map((file) =>
     target === 'public' ? sourcePath(file) : file,
   )
-  sources.forEach(checkedFile)
+  sources.forEach((file) => checkedFile(file))
   for (const [i, file] of files.entries()) {
     const dest = join(output, file)
     mkdirSync(dirname(dest), { recursive: true })
@@ -41,8 +41,8 @@ export function sourcePath(file: string) {
   }
 }
 
-export function checkedFile(file: string) {
-  let path = '.'
+export function checkedFile(file: string, root = '.') {
+  let path = root
   for (const part of file.split('/')) {
     if (!/^[a-zA-Z0-9._-]+$/.test(part) || part === '.' || part === '..')
       throw Error('Chemin invalide : ' + file)
@@ -50,5 +50,5 @@ export function checkedFile(file: string) {
     if (lstatSync(path).isSymbolicLink()) throw Error('Lien refusé : ' + path)
   }
   if (!lstatSync(path).isFile()) throw Error('Fichier invalide : ' + path)
-  return file
+  return path
 }

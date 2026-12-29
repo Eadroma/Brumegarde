@@ -177,7 +177,9 @@ async function handler(
         return send(404, '', 'text/plain')
       return send(
         200,
-        fs.readFileSync(checkedFile(sourcePath(path.slice(1)))),
+        fs.readFileSync(
+          checkedFile(sourcePath(path.slice(1)), import.meta.dirname + '/..'),
+        ),
         path.endsWith('.ico')
           ? 'image/x-icon'
           : path.endsWith('.svg')

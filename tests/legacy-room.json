@@ -1,0 +1,12 @@
+{
+  "n": 3,
+  "humans": 2,
+  "bots": [],
+  "profiles": [1, 1, 1, 1, 1, 1],
+  "ids": [0],
+  "keys": ["legacy-seat"],
+  "seen": [1000],
+  "last": 1000,
+  "ready": [false],
+  "saved": 1000
+}

@@ -17,6 +17,8 @@ export function frameValue(x: unknown): x is Frame {
     Number.isSafeInteger(x.rev) &&
     Number.isSafeInteger(x.turn) &&
     Array.isArray(x.party) &&
+    x.party.length >= 3 &&
+    x.party.length <= 6 &&
     x.party.every(
       (p: unknown) =>
         record(p) && Number.isInteger(p.h) && integers(p.s) && integers(p.eq),
@@ -60,7 +62,15 @@ export function gameState(x: unknown): x is GameState {
     record(x.metrics) &&
     Array.isArray(x.ps) &&
     x.ps.every(
-      (p: unknown) => record(p) && integers(p.hand) && integers(p.r),
+      (p: unknown) =>
+        record(p) &&
+        integers(p.hand) &&
+        integers(p.r) &&
+        p.r.length === 5 &&
+        integers(p.disabled) &&
+        integers(p.pending) &&
+        typeof p.name === 'string' &&
+        Number.isInteger(p.gold),
     ) &&
     (x.profiles === undefined || integers(x.profiles))
   )

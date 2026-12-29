@@ -206,17 +206,35 @@ export function isRoom(value: unknown): value is Room {
   if (
     !record(value) ||
     !Number.isSafeInteger(value.last) ||
-    !Number.isSafeInteger(value.n) ||
+    typeof value.n !== 'number' ||
+    ![3, 4, 5, 6].includes(value.n) ||
+    (value.humans !== undefined &&
+      (typeof value.humans !== 'number' ||
+        !Number.isInteger(value.humans) ||
+        value.humans < 1 ||
+        value.humans > value.n)) ||
+    (value.next !== undefined && !Number.isSafeInteger(value.next)) ||
+    (value.saved !== undefined && !Number.isSafeInteger(value.saved)) ||
+    (value.bots !== undefined &&
+      (!integers(value.bots) || value.bots.some((h) => h < 0 || h >= 6))) ||
+    (value.profiles !== undefined &&
+      (!integers(value.profiles) || value.profiles.length !== 6)) ||
     !integers(value.ids) ||
     !integers(value.seen) ||
     !Array.isArray(value.keys) ||
     !value.keys.every((k) => typeof k === 'string') ||
+    value.keys.length === 0 ||
+    value.keys.length > (value.humans ?? 2) ||
+    value.ids.length !== (value.g ? value.n : value.keys.length) ||
+    new Set(value.ids).size !== value.ids.length ||
+    value.ids.some((h) => h < 0 || h >= 6) ||
     value.keys.length !== value.seen.length
   )
     return false
   if (
     value.ready !== undefined &&
     (!Array.isArray(value.ready) ||
+      value.ready.length !== value.keys.length ||
       !value.ready.every((b) => typeof b === 'boolean'))
   )
     return false

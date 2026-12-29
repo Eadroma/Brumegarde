@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.engine.json && tsc && tsc -p tsconfig.worker.json && tsc -p tsconfig.node.json",
+    "typecheck": "tsc -p tsconfig.engine.json && tsc && tsc -p tsconfig.worker.json && tsc -p tsconfig.node.json && tsc -p tsconfig.tools.json",
     "format:check": "prettier --check .",
     "lint": "node tests/sources.mts",
     "build": "npm run typecheck && node scripts/build.mts",
@@ -20,7 +20,7 @@
     "test:complet": "npm test && npm run test:profils && node scripts/visuel.mts && node scripts/statistics.mts && node scripts/lan-tabs.mts",
     "build:public": "npm run typecheck && node scripts/build.mts && node scripts/public.mts",
     "test:cloud": "node --test tests/cloud.mts",
-    "catalogue": "node scripts/catalogue.mts"
+    "catalogue": "node scripts/catalogue.mts && prettier --write pages/Cartes.html pages/Regles.html"
   },
   "dependencies": {
     "lucide-react": "0.507.0",

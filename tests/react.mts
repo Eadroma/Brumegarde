@@ -1,3 +1,18 @@
+import { gameState, reportValue } from '../engine/validation.mts'
+function savedGame(w: Window) {
+  const x: unknown = JSON.parse(
+    required(w.localStorage.getItem('brume18-solo')),
+  )
+  assert.ok(gameState(x))
+  return x
+}
+function reports(w: Window) {
+  const x: unknown = JSON.parse(
+    required(w.localStorage.getItem('brume18-simulations-18')),
+  )
+  assert.ok(Array.isArray(x) && x.every(reportValue))
+  return x
+}
 import { required } from './required.mts'
 import * as server from '../server/local.mts'
 import { Window } from 'happy-dom'
@@ -71,8 +86,7 @@ function create(
     get,
     click,
     press,
-    saved: (): G.GameState =>
-      JSON.parse(w.localStorage.getItem('brume18-solo') ?? 'null'),
+    saved: () => savedGame(w),
   }
 }
 function fixture() {
@@ -153,17 +167,10 @@ test('Statistiques indépendantes de la table, pause, arrêt et historique', asy
   await press('Suspendre')
   await press('Continuer')
   await press('Arrêter')
-  assert.equal(
-    JSON.parse(required(w.localStorage.getItem('brume18-simulations-18')))
-      .length,
-    1,
-  )
+  assert.equal(reports(w).length, 1)
   get('.lab table')
   get('.lab .fill')
-  assert.equal(
-    JSON.parse(required(w.localStorage.getItem('brume18-solo'))).rev,
-    0,
-  )
+  assert.equal(savedGame(w).rev, 0)
 })
 test('Défi, seuil, lancer unique, couronne et exports', async (t) => {
   const g = fixture()
@@ -289,9 +296,8 @@ test('Laboratoire A/B dans React • conservation des deux séries', async (t) =
   await wait(140)
   await press('Arrêter')
   assert.match(get('.lab').textContent, /Comparaison des variantes/)
-  const [r] = JSON.parse(
-    required(w.localStorage.getItem('brume18-simulations-18')),
-  )
+  const [r] = reports(w)
+  assert.ok(r.reference)
   assert.ok(r.attempts > 0)
   assert.deepEqual(r.reference.usage, r.usage)
 })

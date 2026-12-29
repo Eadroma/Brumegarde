@@ -1,3 +1,4 @@
+import { record } from '../engine/validation.mts'
 import { executablePath } from './chrome.mts'
 import { chromium } from 'playwright-core'
 import { resolve } from 'node:path'
@@ -37,11 +38,21 @@ try {
     const path = new URL(route.request().url()).pathname
     if (path === '/table') {
       assert.ok(remote.timeline)
-      const cmd = route.request().postDataJSON()
-      if (cmd.op === 'history') await gate
+      const cmd: unknown = route.request().postDataJSON()
+      assert.ok(record(cmd) && typeof cmd.op === 'string')
+      const offset = cmd.offset
+      if (cmd.op === 'history') {
+        assert.ok(typeof offset === 'number')
+        await gate
+      }
       const json =
         cmd.op === 'history'
-          ? { frames: remote.timeline.slice(cmd.offset, cmd.offset + 60) }
+          ? {
+              frames: remote.timeline.slice(
+                Number(offset),
+                Number(offset) + 60,
+              ),
+            }
           : {
               code: 'TEST',
               frames: remote.timeline.length,
@@ -124,8 +135,25 @@ try {
   assert.ok(remote.timeline)
   const legacy = [future, ...remote.ps.map((x) => x.h)].join('-')
   const oldReplay = await p.evaluate((id) => {
-    const ids = JSON.parse(localStorage['brume18-records'])
-    const old = JSON.parse(localStorage['brume18-match-' + ids[0]])
+    const ids: unknown = JSON.parse(
+      localStorage.getItem('brume18-records') ?? 'null',
+    )
+    if (
+      !Array.isArray(ids) ||
+      typeof ids[0] !== 'string' ||
+      !ids.every((x) => typeof x === 'string')
+    )
+      throw Error()
+    const old: unknown = JSON.parse(
+      localStorage.getItem('brume18-match-' + ids[0]) ?? 'null',
+    )
+    if (
+      !old ||
+      typeof old !== 'object' ||
+      !('points' in old) ||
+      !Array.isArray(old.points)
+    )
+      throw Error()
     localStorage['brume18-match-' + id] = JSON.stringify({
       ...old,
       id,
@@ -147,10 +175,19 @@ try {
     oldReplay,
   )
   assert.equal(
-    await p.evaluate(
-      (id) => JSON.parse(localStorage['brume18-match-' + id]).points.length,
-      legacy,
-    ),
+    await p.evaluate((id) => {
+      const row: unknown = JSON.parse(
+        localStorage.getItem('brume18-match-' + id) ?? 'null',
+      )
+      if (
+        !row ||
+        typeof row !== 'object' ||
+        !('points' in row) ||
+        !Array.isArray(row.points)
+      )
+        throw Error()
+      return row.points.length
+    }, legacy),
     2,
   )
   release()
@@ -173,15 +210,27 @@ try {
   await p.getByText(/Aucune partie terminée/).waitFor()
   const checkArchive = async () =>
     await p.evaluate((id) => {
-      const row = JSON.parse(localStorage['brume18-match-' + id])
+      const read = (key: string): unknown =>
+        JSON.parse(localStorage.getItem('brume18-' + key) ?? 'null')
+      const row = read('match-' + id),
+        frames = read('replay'),
+        ids = read('records')
+      if (
+        !row ||
+        typeof row !== 'object' ||
+        !('points' in row) ||
+        !Array.isArray(row.points) ||
+        !('frameCount' in row) ||
+        !Array.isArray(frames) ||
+        !Array.isArray(ids)
+      )
+        throw Error()
       return [
         row.frameCount,
         row.points.length,
-        JSON.parse(localStorage['brume18-replay']).length,
+        frames.length,
         localStorage['brume18-notes-' + id],
-        JSON.parse(localStorage['brume18-records']).filter(
-          (x: unknown) => x === id,
-        ).length,
+        ids.filter((x: unknown) => x === id).length,
       ]
     }, legacy)
   const expected = [

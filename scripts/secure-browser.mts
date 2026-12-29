@@ -1,3 +1,4 @@
+import { record } from '../engine/validation.mts'
 import { executablePath } from './chrome.mts'
 import { chromium } from 'playwright-core'
 import { endpoint } from '../api/table.ts'
@@ -35,7 +36,8 @@ try {
       if (url.pathname === '/favicon.ico') return route.fulfill({ status: 204 })
       return route.fulfill({ path })
     }
-    const cmd = request.postDataJSON()
+    const cmd: unknown = request.postDataJSON()
+    assert.ok(record(cmd) && typeof cmd.op === 'string')
     if (cmd.op === 'ready' && before) {
       before = false
       return route.abort()

@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 unit=brumegarde.service
 url=http://localhost:8787
 node_bin=$(command -v node)
-"$node_bin" -e 'import("./server/local.mts")'
+"$node_bin" scripts/lan.mts
 test -s pages/dist/app.js && test -s pages/dist/app.css || { echo "Compile le client avec npm run build."; exit 1; }
 if systemctl --user is-active --quiet "$unit"; then
   systemctl --user restart "$unit"
@@ -20,7 +20,7 @@ fi
 for attempt in {1..50}; do
   if systemctl --user is-active --quiet "$unit" && curl -fsS --max-time 2 "$url" 2>/dev/null | grep -q 'Brumegarde'; then
     echo "Jeu disponible sur $url"
-    "$node_bin" -e 'for(const url of require("./server/local.mts").addresses(8787)) console.log("Réseau local  "+url)'
+    "$node_bin" scripts/lan.mts --addresses
     xdg-open "$url" >/dev/null 2>&1 || true
     exit 0
   fi

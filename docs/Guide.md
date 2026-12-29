@@ -1,5 +1,6 @@
 # Guide de jeu · Brumegarde V18
 
+Avant le premier lancement, exécute `npm ci` puis `npm run build` à la racine du dépôt avec Node.js 22.18 ou ultérieur.
 La V18 ouvre des sauvegardes et historiques distincts. Les données V17 et V16 restent intactes. Commence une nouvelle partie pour appliquer les nouvelles règles. Après mise à jour, relance le serveur et recharge les navigateurs. [Déploiement sur Vercel](Deploiement-Vercel.md).
 
 **Départ rapide.** « Jouer en solo » lance directement une table de six avec cinq IA. Les portraits et la sélection de trois à six places restent disponibles. En réseau, choisir de un à autant d’humains que de places. Les IA complètent la table dès la dernière confirmation.

@@ -194,6 +194,7 @@ scripts/catalogue.mts
 scripts/chrome.mts
 scripts/delivery.mts
 scripts/lan-tabs.mts
+scripts/lan.mts
 scripts/material.mts
 scripts/prepare.mts
 scripts/profils.mts
@@ -259,6 +260,7 @@ tests/cloud.mts
 tests/delivery.mts
 tests/function.mts
 tests/game.mts
+tests/legacy-room.json
 tests/rancune.json
 tests/react.mts
 tests/relaunch.sh
@@ -270,5 +272,6 @@ tsconfig.base.json
 tsconfig.engine.json
 tsconfig.json
 tsconfig.node.json
+tsconfig.tools.json
 tsconfig.worker.json
 vercel.json

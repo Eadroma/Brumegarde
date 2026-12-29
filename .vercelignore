@@ -52,3 +52,4 @@ docs/NOTICE.md
 *.tar.gz
 .github/
 scripts/chrome.mts
+scripts/lan.mts

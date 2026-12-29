@@ -31,7 +31,7 @@ Le serveur écoute sur toutes les interfaces IPv4. Réserve-le à un réseau pri
 
 Les deux serveurs partagent [la logique des sièges](engine/table.mts). Le client reçoit une vue adaptée au joueur. Les tirages du moteur utilisent une graine reproductible, tandis que les jetons de session sont créés côté serveur. Les accès Redis restent dans la fonction HTTPS.
 
-Le socle TypeScript strict est décliné pour le moteur sans DOM, le navigateur, le Web Worker et NodeNext. Les imports ESM explicites permettent à Node de lancer les outils TypeScript directement. Esbuild produit les bundles destinés au navigateur. Les cartes et règles déjà générées restent disponibles si les originaux privés manquent.
+Le socle TypeScript strict est décliné pour le moteur sans DOM, le navigateur, le Web Worker et NodeNext. Un cinquième projet isole les tests et les outils qui pilotent le navigateur afin que le serveur et l’API restent sans DOM. Les imports ESM explicites permettent à Node de lancer les outils TypeScript directement. Esbuild produit les bundles destinés au navigateur. Les cartes et règles déjà générées restent disponibles si les originaux privés manquent.
 
 Les pages, icônes et images résident dans `pages/`. Le serveur local et le lot public conservent les chemins historiques, notamment `/Cartes.html`, `/Regles.html`, `/cartes/` et `/dist/`. Les fichiers npm et les configurations partagées restent à la racine. Vercel découvre la fonction dans `api/` et réécrit `/table` vers `/api/table`. La [recette HTTPS](docs/Deploiement-Vercel.md) détaille les validations de préproduction restantes.
 

@@ -48,10 +48,11 @@ test('Dernière place concurrente, confirmation répétée et refus sans mutatio
     [5, 6].map((i) => s.send(i, 'join', { hero: 5 })),
   )
   assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1)
-  assert.match(
-    required(results.find((r) => r.status === 'rejected')).reason.message,
-    /complète/,
-  )
+  const reason: unknown = required(
+    results.find((r) => r.status === 'rejected'),
+  ).reason
+  assert.ok(reason instanceof Error)
+  assert.match(reason.message, /complète/)
   assert.equal(s.conflicts(), 1)
   const ready = { requestId: randomUUID() }
   await Promise.all([s.send(0, 'ready', ready), s.send(0, 'ready', ready)])
@@ -385,6 +386,16 @@ test('Redis simulé, la présence ne réécrit pas le champ state et sa version 
   assert.equal(await store.save('local', 2, next, null, null, []), 1)
   assert.equal(await store.touch('local', 2, { last: 25, seen: [25] }), 0)
   assert.deepEqual((await store.read('local', 'x'))[0], next)
+  fields.set('presence', JSON.stringify({ last: 40, seen: [] }))
+  await assert.rejects(store.read('local', 'x'))
+  fields.set('presence', '')
+  fields.set(
+    'state',
+    JSON.stringify({ ...next, room: { ...next.room, bots: {} } }),
+  )
+  await assert.rejects(store.read('local', 'x'))
+  fields.set('f:0', JSON.stringify({ rev: 0, party: [] }))
+  await assert.rejects(store.history('local', 0, 1))
 })
 
 test('Entrée acceptée, seule la preuve initiale restitue le cookie perdu', async () => {
