@@ -1,4 +1,4 @@
-import type { Move, Option } from '../game.js'
+import type { Move, Option } from './rules.mts'
 interface PublicSource {
   ps: { hand: number[] }[]
   target?: number

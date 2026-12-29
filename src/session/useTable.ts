@@ -1,9 +1,9 @@
 import { completeReplay, finalResult } from '../statistics/results.mts'
-import { writeResult } from '../statistics/database'
-import { archive } from '../statistics/records'
+import { writeResult } from '../statistics/database.ts'
+import { archive } from '../statistics/records.ts'
 import { useEffect, useRef, useState } from 'react'
-import * as Game from '../../game'
-import { load, save, stale, newSolo, type Config } from './storage'
+import * as Game from '../../engine/rules.mts'
+import { load, save, stale, newSolo, type Config } from './storage.ts'
 
 type Credentials = { code: string; key?: string }
 type Reply = Credentials & {

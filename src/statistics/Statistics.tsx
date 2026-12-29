@@ -1,17 +1,17 @@
-import { Notebook } from './Notebook'
-import { Editor, fresh } from './Editor'
-import { Analysis } from './Analysis'
+import { Notebook } from './Notebook.tsx'
+import { Editor, fresh } from './Editor.tsx'
+import { Analysis } from './Analysis.tsx'
 import { standard, problem } from '../../engine/variants.mts'
 import { useState } from 'react'
-import { heroes, levels } from '../../game'
+import { heroes, levels } from '../../engine/rules.mts'
 import {
   csv,
   difficulty,
   type Report,
   type Config,
 } from '../../engine/simulation.mts'
-import { download } from '../session/storage'
-import { useSimulations } from './useSimulations'
+import { download } from '../session/storage.ts'
+import { useSimulations } from './useSimulations.ts'
 const plans = [
   'mixte',
   'table découverte',

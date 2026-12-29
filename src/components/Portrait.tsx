@@ -1,4 +1,4 @@
-import { heroes } from '../../game'
+import { heroes } from '../../engine/rules.mts'
 export const colors = [
   '#fa8052',
   '#9ccd76',

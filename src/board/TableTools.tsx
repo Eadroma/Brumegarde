@@ -1,4 +1,4 @@
-import { LiveNotes } from '../statistics/Notebook'
+import { LiveNotes } from '../statistics/Notebook.tsx'
 import { useEffect, useRef, useState } from 'react'
 import {
   Maximize,
@@ -13,9 +13,9 @@ import {
   Layers,
   BookOpen,
 } from 'lucide-react'
-import type { Table } from '../session/useTable'
-import type { View } from '../../game'
-import { Chronicle } from './Chronicle'
+import type { Table } from '../session/useTable.ts'
+import type { View } from '../../engine/rules.mts'
+import { Chronicle } from './Chronicle.tsx'
 
 function Fullscreen() {
   const [full, set] = useState(false)

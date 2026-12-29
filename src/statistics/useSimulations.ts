@@ -5,7 +5,7 @@ import {
   type Config,
   type Report,
 } from '../../engine/simulation.mts'
-import { load, save } from '../session/storage'
+import { load, save } from '../session/storage.ts'
 const key = 'simulations-18'
 export function useSimulations() {
   const [fallback, setFallback] = useState(false)

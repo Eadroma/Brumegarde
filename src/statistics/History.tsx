@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { actions, heroes, creatures, lands, challenge } from '../../game'
+import {
+  actions,
+  heroes,
+  creatures,
+  lands,
+  challenge,
+} from '../../engine/rules.mts'
 import { mainLabels, totals, type Mode, type Result } from './results.mts'
 import {
   readResults,
@@ -7,7 +13,7 @@ import {
   subscribe,
   subscribeReplay,
   waitingForReplay,
-} from './database'
+} from './database.ts'
 import '../styles/history.css'
 
 const duration = (s: number) => Math.floor(s / 60) + ' min ' + (s % 60) + ' s'

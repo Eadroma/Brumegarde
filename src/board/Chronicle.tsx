@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Crown, Pause, Play } from 'lucide-react'
 import type { Frame } from '../../engine/history.mts'
-import { actions, challenge, gear, heroes, lands, type View } from '../../game'
-import { Portrait } from '../components/Portrait'
-import { Card, PreviewProvider } from '../components/Cards'
-import { load } from '../session/storage'
+import {
+  actions,
+  challenge,
+  gear,
+  heroes,
+  lands,
+  type View,
+} from '../../engine/rules.mts'
+import { Portrait } from '../components/Portrait.tsx'
+import { Card, PreviewProvider } from '../components/Cards.tsx'
+import { load } from '../session/storage.ts'
 
 function describe(f: Frame) {
   const m = f.move

@@ -17,7 +17,7 @@ import {
   levels,
   penalties,
   type Challenge,
-} from '../../game'
+} from '../../engine/rules.mts'
 
 export type Face =
   | { type: 'memo'; id: number }

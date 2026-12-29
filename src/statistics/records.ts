@@ -1,6 +1,6 @@
 import { completeReplay } from './results.mts'
-import type { View } from '../../game'
-import { load, save } from '../session/storage'
+import type { View } from '../../engine/rules.mts'
+import { load, save } from '../session/storage.ts'
 
 export function matchId(v: View) {
   return v.matchId ?? [v.started, ...v.ps.map((p) => p.h)].join('-')

@@ -1,4 +1,4 @@
-import type { Move, Challenge } from '../game.js'
+import type { Move, Challenge } from './rules.mts'
 interface State {
   started?: number | null
   rev: number

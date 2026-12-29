@@ -1,4 +1,4 @@
-import type { Player } from '../game.js'
+import type { Player } from './rules.mts'
 
 // L’ordre des sanctions suit le catalogue. Le cas des attaques est traité séparément.
 const gold = [1, 2, 0, 3, 1, 4, 0, 0, 5, 0, 0]

@@ -1,5 +1,5 @@
 import { cards, gems, equipName } from './catalog.mts'
-import type { Resource } from '../game.js'
+import type { Resource } from './rules.mts'
 interface Inventory {
   gold: number
   hand: number[]

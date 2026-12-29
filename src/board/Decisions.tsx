@@ -1,5 +1,5 @@
-import { Pouch, Relic } from './Pieces'
-import { ActionArt } from './ActionArt'
+import { Pouch, Relic } from './Pieces.tsx'
+import { ActionArt } from './ActionArt.tsx'
 import { useState } from 'react'
 import {
   Swords,
@@ -10,8 +10,14 @@ import {
   Sparkles,
   Shield,
 } from 'lucide-react'
-import { gems, cards, actions, type View, type Option } from '../../game'
-import { Card } from '../components/Cards'
+import {
+  gems,
+  cards,
+  actions,
+  type View,
+  type Option,
+} from '../../engine/rules.mts'
+import { Card } from '../components/Cards.tsx'
 export type Decisions = { v: View; choose: (index: number) => void }
 type Indexed = Option & { index: number }
 const sideOptions = ['recover', 'peek', 'recycle', 'offer', 'retire']

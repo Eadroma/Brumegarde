@@ -1,4 +1,4 @@
-import type { Challenge } from '../game.js'
+import type { Challenge } from './rules.mts'
 type Entry = [name: string, effect: string, copies: number]
 const lands = ['Volcan', 'Forêt', 'Cryptes', 'Cavernes', 'Îles célestes'],
   gems = ['Rubis', 'Fiole', 'Clé', 'Œil', 'Amulette'],

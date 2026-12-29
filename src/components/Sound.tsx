@@ -1,8 +1,8 @@
-import { landscapes } from './landscapes'
+import { landscapes } from './landscapes.ts'
 import { useEffect, useRef, useState } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
-import type { View } from '../../game'
-import { load, save } from '../session/storage'
+import type { View } from '../../engine/rules.mts'
+import { load, save } from '../session/storage.ts'
 
 const chords = [
   [146.83, 220, 293.66, 349.23, 440, 523.25],

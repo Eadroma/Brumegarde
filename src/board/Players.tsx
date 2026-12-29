@@ -1,5 +1,5 @@
-import { PlayerProfile, useProfiles } from './PlayerProfile'
-import { Coin, Relic } from './Pieces'
+import { PlayerProfile, useProfiles } from './PlayerProfile.tsx'
+import { Coin, Relic } from './Pieces.tsx'
 import { Crown, Layers, Gem } from 'lucide-react'
 import {
   gems,
@@ -10,9 +10,9 @@ import {
   equipName,
   type Player,
   type View,
-} from '../../game'
-import { Portrait } from '../components/Portrait'
-import { Card } from '../components/Cards'
+} from '../../engine/rules.mts'
+import { Portrait } from '../components/Portrait.tsx'
+import { Card } from '../components/Cards.tsx'
 export function Relics({ p }: { p: Player }) {
   return (
     <div className="relics">

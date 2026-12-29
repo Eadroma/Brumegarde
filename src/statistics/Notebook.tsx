@@ -1,10 +1,10 @@
-import { trackReplay } from './database'
+import { trackReplay } from './database.ts'
 import { useState, useEffect } from 'react'
-import { heroes, actions, type View } from '../../game'
+import { heroes, actions, type View } from '../../engine/rules.mts'
 import type { Report } from '../../engine/simulation.mts'
-import { download, load, save } from '../session/storage'
-import { colors } from '../components/Portrait'
-import { records, matchId, type RecordSummary } from './records'
+import { download, load, save } from '../session/storage.ts'
+import { colors } from '../components/Portrait.tsx'
+import { records, matchId, type RecordSummary } from './records.ts'
 
 export function Notes({ id, round }: { id: string; round: number }) {
   const key = 'notes-' + id

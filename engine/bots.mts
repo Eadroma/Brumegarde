@@ -1,5 +1,5 @@
 import { profile } from './profiles.mts'
-import type { GameState, Option, View, step, equipped, view } from '../game.js'
+import type { GameState, Option, View, step, equipped, view } from './rules.mts'
 type BotGame = GameState & {
   styles: string[]
   lastScan?: number

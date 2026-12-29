@@ -1,5 +1,5 @@
 import * as G from './rules.mts'
-import type { GameState } from '../game.js'
+import type { GameState } from './rules.mts'
 import { completeRoster, validateBots } from './roster.mts'
 import { checkProfiles, defaults } from './profiles.mts'
 
@@ -24,7 +24,8 @@ export interface Command {
   index: number
   rev: number
 }
-interface Room {
+export interface Room {
+  saved?: number
   n: number
   humans?: number
   bots?: number[]
@@ -48,7 +49,13 @@ function checkHero(h: number) {
   valid(Number.isInteger(h) && h >= 0 && h < 6, 'Choisis un monstre')
 }
 export function createRoom(
-  { n, hero, humans, bots = [], profiles = defaults }: Command,
+  {
+    n,
+    hero,
+    humans,
+    bots = [],
+    profiles = defaults,
+  }: Pick<Command, 'hero' | 'n' | 'humans' | 'bots' | 'profiles'>,
   now: number,
   key: string,
 ): Room {
@@ -190,5 +197,92 @@ export function updateRoom(r: Room, cmd: Command, now: number, random: Random) {
     absent: missing(),
     canReplace: leader === i,
     substitutes: g.substitutes ?? [],
+  }
+}
+
+export function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+export function integers(value: unknown): value is number[] {
+  return Array.isArray(value) && value.every(Number.isSafeInteger)
+}
+export function isRoom(value: unknown): value is Room {
+  if (
+    !record(value) ||
+    !Number.isSafeInteger(value.last) ||
+    !Number.isSafeInteger(value.n) ||
+    !integers(value.ids) ||
+    !integers(value.seen) ||
+    !Array.isArray(value.keys) ||
+    !value.keys.every((k) => typeof k === 'string') ||
+    value.keys.length !== value.seen.length
+  )
+    return false
+  if (
+    value.ready !== undefined &&
+    (!Array.isArray(value.ready) ||
+      !value.ready.every((b) => typeof b === 'boolean'))
+  )
+    return false
+  const g = value.g
+  return (
+    g === undefined ||
+    (record(g) &&
+      g.version === 18 &&
+      Array.isArray(g.ps) &&
+      g.ps.length === value.n &&
+      typeof g.phase === 'string' &&
+      Number.isInteger(g.rev) &&
+      Array.isArray(g.stock) &&
+      (!g.timeline || Array.isArray(g.timeline)))
+  )
+}
+export function operation(op: unknown): op is Command['op'] {
+  return (
+    typeof op === 'string' &&
+    [
+      'create',
+      'join',
+      'ready',
+      'release',
+      'leave',
+      'poll',
+      'move',
+      'watch',
+      'replace',
+    ].includes(op)
+  )
+}
+// Les champs absents ne sont pas utilisés par cette opération.
+export function command(
+  data: Record<string, unknown>,
+  op: Command['op'],
+): Command {
+  const { code, key, profiles, bots, humans } = data
+  const integer = (name: string) => {
+    const v = data[name]
+    valid(
+      v === undefined || (typeof v === 'number' && Number.isSafeInteger(v)),
+      'Requête invalide',
+    )
+    return v ?? NaN
+  }
+  valid(
+    (profiles === undefined || integers(profiles)) &&
+      (bots === undefined || integers(bots)) &&
+      (humans === undefined || typeof humans === 'number'),
+    'Requête invalide',
+  )
+  return {
+    op,
+    code: typeof code === 'string' ? code : '',
+    key: typeof key === 'string' ? key : '',
+    hero: integer('hero'),
+    n: integer('n'),
+    index: integer('index'),
+    rev: integer('rev'),
+    humans,
+    bots,
+    profiles,
   }
 }

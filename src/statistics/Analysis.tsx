@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Report } from '../../engine/simulation.mts'
-import { heroes, actions, gear, challenge } from '../../game'
+import { heroes, actions, gear, challenge } from '../../engine/rules.mts'
 const rate = (a: number, b: number) =>
   b ? ((a * 100) / b).toFixed(1) + ' %' : '—'
 export function Analysis({ r }: { r: Report }) {

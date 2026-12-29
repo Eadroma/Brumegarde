@@ -19,10 +19,16 @@ import {
   Eye,
   ArrowLeftRight,
 } from 'lucide-react'
-import { heroes, actions, equipName, lands, type View } from '../../game'
-import { Card } from '../components/Cards'
-import { Die } from './Die'
-import { Portrait } from '../components/Portrait'
+import {
+  heroes,
+  actions,
+  equipName,
+  lands,
+  type View,
+} from '../../engine/rules.mts'
+import { Card } from '../components/Cards.tsx'
+import { Die } from './Die.tsx'
+import { Portrait } from '../components/Portrait.tsx'
 const icons = {
   roll: Dices,
   reroll: Dices,

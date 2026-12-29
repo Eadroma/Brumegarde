@@ -1,5 +1,5 @@
-import G from '../game.js'
-import type { Metrics, Prices } from '../game.js'
+import * as G from './rules.mts'
+import type { Metrics, Prices } from './rules.mts'
 import type { Variant } from './variants.mts'
 export interface Config {
   variant?: Variant

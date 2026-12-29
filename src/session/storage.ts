@@ -1,6 +1,6 @@
 import { defaults as profiles } from '../../engine/profiles.mts'
 import { completeRoster } from '../../engine/roster.mts'
-import { create, type GameState, type View } from '../../game'
+import { create, type GameState, type View } from '../../engine/rules.mts'
 export type Config = {
   seed: string
   price: number

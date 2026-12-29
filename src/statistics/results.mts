@@ -1,5 +1,5 @@
 import { actions, creatures, heroes } from '../../engine/catalog.mts'
-import type { View } from '../../game.js'
+import type { View } from '../../engine/rules.mts'
 
 export type Mode = 'Solo' | 'Réseau'
 export const mainLabels = ['Défier', 'Travailler', 'S’entraîner', 'Piocher']
