@@ -1,8 +1,15 @@
 import { createHmac, randomInt } from 'node:crypto'
-import { createRoom, updateRoom } from '../engine/table.mts'
+import type { Store } from './store.mts'
+import {
+  command,
+  record,
+  operation,
+  createRoom,
+  updateRoom,
+} from '../engine/table.mts'
 
 export class Invalid extends Error {}
-function check(ok, message = 'Requête invalide') {
+function check(ok: unknown, message = 'Requête invalide'): asserts ok {
   if (!ok) throw new Invalid(message)
 }
 const fields = {
@@ -17,7 +24,8 @@ const fields = {
   ready: [],
   leave: [],
 }
-function validate(cmd) {
+function validate(cmd: unknown) {
+  check(record(cmd) && (operation(cmd.op) || cmd.op === 'history'))
   check(cmd && typeof cmd.op === 'string' && Object.hasOwn(fields, cmd.op))
   const { op, requestId } = cmd
   const allowed = ['op', 'requestId', ...fields[op]]
@@ -31,7 +39,11 @@ function validate(cmd) {
   check(Object.keys(cmd).every((k) => allowed.includes(k)))
   for (const name of fields[op]) {
     if (['bots', 'profiles'].includes(name)) continue
-    check(Number.isSafeInteger(cmd[name]) && cmd[name] >= 0)
+    check(
+      typeof cmd[name] === 'number' &&
+        Number.isSafeInteger(cmd[name]) &&
+        cmd[name] >= 0,
+    )
   }
   if (op !== 'history')
     check(typeof requestId === 'string' && /^[a-f0-9-]{36}$/.test(requestId))
@@ -40,13 +52,34 @@ function validate(cmd) {
       typeof cmd.code === 'string' &&
         /^[A-F0-9]{16}(-[A-F0-9]{24})?$/.test(cmd.code),
     )
+  try {
+    return {
+      ...command(cmd, op === 'history' ? 'watch' : op),
+      op,
+      requestId,
+      browser: cmd.browser,
+      offset: typeof cmd.offset === 'number' ? cmd.offset : 0,
+    }
+  } catch {
+    throw new Invalid('Requête invalide')
+  }
 }
-export function tables(store, secret, clock = Date.now, pick = randomInt) {
+export function tables(
+  store: Store,
+  secret: string | undefined,
+  clock = Date.now,
+  pick: (size: number) => number = randomInt,
+) {
   if (!secret || secret.length < 32) throw Error()
-  const mac = (s) =>
+  const mac = (s: string) =>
     createHmac('sha256', secret).update(s).digest('hex').toUpperCase()
-  return async function execute(cmd, cookie, ip, proof) {
-    validate(cmd)
+  return async function execute(
+    input: unknown,
+    cookie: string | undefined,
+    ip: string | undefined,
+    proof?: string,
+  ) {
+    const cmd = validate(input)
     const { op, requestId } = cmd
     const creating = op === 'create',
       enrolling = creating || op === 'join'
@@ -81,7 +114,7 @@ export function tables(store, secret, clock = Date.now, pick = randomInt) {
     const id = mac('id:' + key + ':' + requestId)
     // A replay of an enrollment must prove possession of the original
     // HttpOnly reservation cookie, even when the seat cookie was lost.
-    const receipt = mac((enrolling ? proof + ':' : '') + JSON.stringify(cmd))
+    const receipt = mac((enrolling ? proof + ':' : '') + JSON.stringify(input))
     for (let attempt = 0; attempt < 10; attempt++) {
       const [state, done] = await store.read(code, id)
       const now = clock()
@@ -96,6 +129,7 @@ export function tables(store, secret, clock = Date.now, pick = randomInt) {
         )
       const version = state?.version ?? 0
       if (op === 'history') {
+        check(state)
         check(observer || state.room.keys.includes(key), 'Session introuvable')
         check(state.room.g?.phase === 'won' && cmd.offset < state.frames)
         return {
@@ -113,6 +147,7 @@ export function tables(store, secret, clock = Date.now, pick = randomInt) {
         ? mac('browser:' + code + ':' + cmd.browser)
         : null
       if (op === 'join') {
+        check(state)
         const current = cookie && mac('key:' + cookie)
         check(
           !state.room.keys.some(
@@ -127,7 +162,7 @@ export function tables(store, secret, clock = Date.now, pick = randomInt) {
       const rev = game?.rev
       const finished = game?.phase === 'won'
       const returning = game?.substitutes?.includes(
-        state.room.keys.indexOf(key),
+        state?.room.keys.indexOf(key) ?? -1,
       )
       let room, result
       try {
@@ -136,6 +171,7 @@ export function tables(store, secret, clock = Date.now, pick = randomInt) {
           check(room.keys.includes(key), 'Session introuvable')
         // A duplicate must never drive an AI turn or toggle readiness.
         const effective = done ? 'poll' : op
+        check(operation(effective))
         if (done) {
           room.next = Infinity
           // Do not simulate a second launch when another participant has returned.
@@ -166,14 +202,16 @@ export function tables(store, secret, clock = Date.now, pick = randomInt) {
         })
       } catch (err) {
         if (err instanceof Invalid) throw err
-        if (err.constructor === Error) throw new Invalid(err.message)
+        if (err instanceof Error && err.constructor === Error)
+          throw new Invalid(err.message)
         throw err
       }
       const timeline = room.g?.timeline ?? []
       const frames = timeline.filter((f) => f.rev >= (state?.frames ?? 0))
       const total = (state?.frames ?? 0) + frames.length
       if (room.g?.timeline) room.g.timeline = timeline.slice(-60)
-      const { key: unused, ...body } = result
+      const { key: unused, ...reply } = result
+      const body: typeof reply & { watchCode?: string; frames?: number } = reply
       body.code = observer ? watchCode : invitation
       if (!observer && !body.left) body.watchCode = watchCode
       if (body.view?.phase === 'won') body.frames = total
@@ -191,7 +229,7 @@ export function tables(store, secret, clock = Date.now, pick = randomInt) {
             continue
           return { body, token }
         }
-        if (enrolling) browsers[key] = browser
+        if (browser) browsers[key] = browser
         for (const k of Object.keys(browsers))
           if (!room.keys.includes(k)) delete browsers[k]
         const next = { room, browsers, version: version + 1, frames: total }

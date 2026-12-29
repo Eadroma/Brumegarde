@@ -1,13 +1,29 @@
 import { randomBytes } from 'node:crypto'
-import { redisStore } from '../cloud/store.mjs'
-import { tables, Invalid } from '../cloud/table.mjs'
+import { redisStore } from '../cloud/store.mts'
+import { tables, Invalid } from '../cloud/table.mts'
 
-export function endpoint(service, origin) {
-  return async function handler(req, res) {
+import { record } from '../engine/table.mts'
+type RequestData = {
+  method?: string
+  headers: Record<string, string | undefined>
+  socket: { remoteAddress?: string }
+  body?: unknown
+  [Symbol.asyncIterator]?: () => AsyncIterator<string | Buffer>
+}
+type Reply = {
+  statusCode: number
+  setHeader(k: string, v: string): void
+  end(body: string): void
+}
+export function endpoint(
+  service: ReturnType<typeof tables>,
+  origin: string | undefined,
+) {
+  return async function handler(req: RequestData, res: Reply) {
     res.setHeader('Cache-Control', 'private, no-store')
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.setHeader('X-Content-Type-Options', 'nosniff')
-    function send(status, body) {
+    function send(status: number, body: unknown) {
       res.statusCode = status
       res.end(JSON.stringify(body))
     }
@@ -24,7 +40,9 @@ export function endpoint(service, origin) {
       if (cmd === undefined) {
         const chunks = []
         let size = 0
-        for await (const part of req) {
+        const stream = req[Symbol.asyncIterator]?.()
+        if (!stream) throw new Invalid('Corps absent')
+        for await (const part of { [Symbol.asyncIterator]: () => stream }) {
           size += Buffer.byteLength(part)
           if (size > 4096) throw new Invalid('Commande trop longue')
           chunks.push(Buffer.from(part))
@@ -34,6 +52,8 @@ export function endpoint(service, origin) {
       if (Buffer.byteLength(JSON.stringify(cmd)) > 4096)
         throw new Invalid('Commande trop longue')
       if (typeof cmd === 'string') cmd = JSON.parse(cmd)
+      if (!record(cmd) || typeof cmd.op !== 'string')
+        throw new Invalid('Commande invalide')
       let proof
       if (['prepare', 'create', 'join'].includes(cmd?.op)) {
         if (
@@ -73,15 +93,15 @@ export function endpoint(service, origin) {
       const { body, token } = await service(cmd, cookie, ip, proof)
       // Replaying an accepted join with the seat already installed needs
       // no Set-Cookie. A refused join never reaches this point.
-      if (token && !(cmd.op === 'join' && cookie === token))
+      if (token && body.code && !(cmd.op === 'join' && cookie === token))
         res.setHeader(
           'Set-Cookie',
           '__Host-brume-' +
             body.code.split('-')[0] +
             '=' +
-            (body.left ? '' : token) +
+            ('left' in body && body.left ? '' : token) +
             '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=' +
-            (body.left ? 0 : 43200),
+            ('left' in body && body.left ? 0 : 43200),
         )
       send(200, body)
     } catch (error) {
@@ -93,7 +113,7 @@ export function endpoint(service, origin) {
     }
   }
 }
-export default function handle(req, res) {
+export default function handle(req: RequestData, res: Reply) {
   const env = process.env
   return endpoint(
     (...args) =>
