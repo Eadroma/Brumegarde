@@ -40,3 +40,47 @@ assert.equal(
   20,
 )
 console.log('20 parties déterministes vérifiées')
+
+// Les indices sont des sièges, pas des identifiants de héros.
+import { replay } from '../engine/validation.mts'
+import { completeReplay } from '../src/statistics/results.mts'
+import { archive } from '../src/statistics/records.ts'
+const game = G.create([5, 2, 4], 1, 21)
+G.observe(game)
+const view = G.view(game, 0)
+const first = view.timeline?.[0]
+assert.ok(first)
+const move = { kind: 'invite', text: 'invite', actor: 2, target: 0 }
+const end = { ...first, rev: 1, turn: 2, winner: 0, move }
+const finished = {
+  ...view,
+  phase: 'won',
+  rev: 1,
+  winner: 0,
+  started: 1,
+  metrics: game.metrics,
+  timeline: [first, end],
+}
+assert.ok(completeReplay(finished))
+assert.ok(
+  replay([
+    { ...end, turn: 0, winner: 2, move: { ...move, actor: 0, target: 2 } },
+  ]),
+)
+for (const bad of [3, -1, 1.5]) {
+  for (const frame of [
+    { ...end, turn: bad, move: undefined },
+    { ...end, winner: bad },
+    { ...end, move: { ...move, actor: bad } },
+    { ...end, move: { ...move, target: bad } },
+  ]) {
+    const invalid: G.View = {
+      ...finished,
+      winner: frame.winner,
+      timeline: [first, frame],
+    }
+    assert.equal(replay(invalid.timeline), false)
+    assert.equal(completeReplay(invalid), false)
+    assert.equal(archive(invalid), true)
+  }
+}

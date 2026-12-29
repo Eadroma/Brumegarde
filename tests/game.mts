@@ -1742,8 +1742,32 @@ test('Depuis le dossier parent, le serveur reprend le salon de 0f09b47 et refuse
       path.join(dir, 'ABCDEF12.json'),
       JSON.stringify({ ...old, bots: {} }),
     )
+    const invalid = [[0], [2, 2], [2, 3]]
+    for (const [i, bots] of invalid.entries())
+      fs.writeFileSync(
+        path.join(dir, '1111111' + i + '.json'),
+        JSON.stringify({ ...old, bots }),
+      )
+    const code = '22222222'
+    fs.writeFileSync(
+      path.join(dir, code + '.json'),
+      JSON.stringify({ ...old, bots: [2] }),
+    )
     process.chdir(path.dirname(root))
     restore(dir, 1001)
+    for (const i of invalid.keys())
+      assert.throws(() =>
+        api({ op: 'poll', code: '1111111' + i, key: 'legacy-seat' }, 1002),
+      )
+    const guest = api({ op: 'join', code, hero: 1 }, 1002)
+    api({ op: 'ready', code, key: 'legacy-seat' }, 1003)
+    const started = api({ op: 'ready', code, key: guest.key }, 1004)
+    assert.equal(started.view?.ps[2].h, 2)
+    restore(dir, 1005)
+    assert.equal(
+      api({ op: 'poll', code, key: 'legacy-seat' }, 1006).view?.ps[2].h,
+      2,
+    )
     assert.throws(() => api({ op: 'join', code: 'ABCDEF12', hero: 1 }, 1002))
     assert.ok(
       api({ op: 'poll', code: '12345678', key: 'legacy-seat' }, 1002).waiting,

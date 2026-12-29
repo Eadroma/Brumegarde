@@ -215,10 +215,6 @@ export function isRoom(value: unknown): value is Room {
         value.humans > value.n)) ||
     (value.next !== undefined && !Number.isSafeInteger(value.next)) ||
     (value.saved !== undefined && !Number.isSafeInteger(value.saved)) ||
-    (value.bots !== undefined &&
-      (!integers(value.bots) || value.bots.some((h) => h < 0 || h >= 6))) ||
-    (value.profiles !== undefined &&
-      (!integers(value.profiles) || value.profiles.length !== 6)) ||
     !integers(value.ids) ||
     !integers(value.seen) ||
     !Array.isArray(value.keys) ||
@@ -238,6 +234,16 @@ export function isRoom(value: unknown): value is Room {
       !value.ready.every((b) => typeof b === 'boolean'))
   )
     return false
+  // Après le lancement, ids contient aussi les héros réservés aux robots.
+  try {
+    const bots = value.bots === undefined ? [] : value.bots
+    validateBots(value.n, value.ids[0], value.humans ?? 2, bots)
+    if (value.ids.slice(0, value.keys.length).some((id) => bots.includes(id)))
+      return false
+    if (value.profiles !== undefined) checkProfiles(value.profiles)
+  } catch {
+    return false
+  }
   const g = value.g
   return g === undefined || (gameState(g) && g.ps.length === value.n)
 }

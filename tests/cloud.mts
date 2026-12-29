@@ -394,6 +394,29 @@ test('Redis simulé, la présence ne réécrit pas le champ state et sa version 
     JSON.stringify({ ...next, room: { ...next.room, bots: {} } }),
   )
   await assert.rejects(store.read('local', 'x'))
+  for (const bots of [[0], [2, 2], [2, 3]]) {
+    fields.set(
+      'state',
+      JSON.stringify({ ...next, room: { ...next.room, bots } }),
+    )
+    await assert.rejects(store.read('local', 'x'))
+  }
+  fields.set(
+    'state',
+    JSON.stringify({ ...next, room: { ...next.room, bots: [2] } }),
+  )
+  const [valid] = await store.read('local', 'x')
+  assert.ok(valid)
+  const { updateRoom, command, isRoom } = await import('../engine/table.mts')
+  const joined = updateRoom(
+    valid.room,
+    command({ hero: 1, code: 'local' }, 'join'),
+    31,
+    { token: () => 'guest', pick: () => 0 },
+  )
+  assert.equal(joined.view?.ps[2].h, 2)
+  assert.ok(isRoom(valid.room))
+  assert.ok(!isRoom({ ...valid.room, bots: [1] }))
   fields.set('f:0', JSON.stringify({ rev: 0, party: [] }))
   await assert.rejects(store.history('local', 0, 1))
 })
