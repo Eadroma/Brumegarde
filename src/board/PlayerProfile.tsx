@@ -7,9 +7,9 @@ import {
   powers,
   stats,
   type Player,
-} from '../../game'
-import { Card } from '../components/Cards'
-import { Coin } from './Pieces'
+} from '../../engine/rules.mts'
+import { Card } from '../components/Cards.tsx'
+import { Coin } from './Pieces.tsx'
 
 // Le survol est temporaire. Le clic, Entrée ou le toucher épingle la fiche.
 export function useProfiles() {

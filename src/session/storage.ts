@@ -1,6 +1,7 @@
+import { gameState, record, integers } from '../../engine/validation.mts'
 import { defaults as profiles } from '../../engine/profiles.mts'
 import { completeRoster } from '../../engine/roster.mts'
-import { create, type GameState, type View } from '../../game'
+import { create, type GameState, type View } from '../../engine/rules.mts'
 export type Config = {
   seed: string
   price: number
@@ -8,9 +9,24 @@ export type Config = {
   profiles?: number[]
 }
 export const defaults: Config = { seed: '', price: 8, fixed: false }
-export function load<T>(key: string): T | null {
+export function configValue(x: unknown): x is Config {
+  return (
+    record(x) &&
+    typeof x.seed === 'string' &&
+    typeof x.price === 'number' &&
+    typeof x.fixed === 'boolean' &&
+    (x.profiles === undefined || integers(x.profiles))
+  )
+}
+export function textValue(x: unknown): x is string {
+  return typeof x === 'string'
+}
+export function load<T>(key: string, valid: (x: unknown) => x is T): T | null {
   try {
-    return JSON.parse(localStorage.getItem('brume18-' + key) || 'null')
+    const value: unknown = JSON.parse(
+      localStorage.getItem('brume18-' + key) || 'null',
+    )
+    return valid(value) ? value : null
   } catch {
     return null
   }
@@ -47,7 +63,7 @@ export function newSolo(
   return g
 }
 export function stale(g: GameState) {
-  const existing = load<GameState>('solo')
+  const existing = load('solo', gameState)
   return (
     existing &&
     (existing.matchId !== g.matchId ||

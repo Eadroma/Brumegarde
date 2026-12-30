@@ -1,3 +1,4 @@
+import { reportValue } from '../../engine/validation.mts'
 import { useEffect, useRef, useState } from 'react'
 import {
   blank,
@@ -5,12 +6,18 @@ import {
   type Config,
   type Report,
 } from '../../engine/simulation.mts'
-import { load, save } from '../session/storage'
+import { load, save } from '../session/storage.ts'
 const key = 'simulations-18'
 export function useSimulations() {
   const [fallback, setFallback] = useState(false)
   const [error, warn] = useState('')
-  const [history, remember] = useState(() => load<Report[]>(key) || [])
+  const [history, remember] = useState(
+    () =>
+      load(
+        key,
+        (x): x is Report[] => Array.isArray(x) && x.every(reportValue),
+      ) || [],
+  )
   const [report, display] = useState<Report | undefined>(history[0])
   const [status, set] = useState<'running' | 'paused' | 'idle'>('idle')
   const current = useRef<Report | null>(null)

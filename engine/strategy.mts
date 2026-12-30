@@ -1,4 +1,4 @@
-import type { Challenge, Player, View, Option, equipped } from '../game.js'
+import type { Challenge, Player, View, Option, equipped } from './rules.mts'
 import { challenge, cards } from './catalog.mts'
 import { challengePenalty } from './penalties.mts'
 

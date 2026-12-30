@@ -1,5 +1,6 @@
+import { replay } from '../../engine/validation.mts'
 import { actions, creatures, heroes } from '../../engine/catalog.mts'
-import type { View } from '../../game.js'
+import type { View } from '../../engine/rules.mts'
 
 export type Mode = 'Solo' | 'Réseau'
 export const mainLabels = ['Défier', 'Travailler', 'S’entraîner', 'Piocher']
@@ -20,9 +21,10 @@ export function completeReplay(
   return (
     v.phase === 'won' &&
     winner != null &&
-    !!timeline?.length &&
+    replay(timeline) &&
+    timeline.length > 0 &&
     timeline.length === v.rev + 1 &&
-    timeline.every((f, i) => f.rev === i) &&
+    timeline.every((f, i) => f.rev === i && f.party.length === v.ps.length) &&
     timeline.at(-1)?.winner === winner
   )
 }

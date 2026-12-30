@@ -1,15 +1,16 @@
-import { Waiting } from './components/Waiting'
-import { Profiles } from './components/Profiles'
+import { gameState } from '../engine/validation.mts'
+import { Waiting } from './components/Waiting.tsx'
+import { Profiles } from './components/Profiles.tsx'
 import { defaults as profiles } from '../engine/profiles.mts'
-import { Tutorial } from './board/Tutorial'
-import { ReplayButton } from './board/Chronicle'
+import { Tutorial } from './board/Tutorial.tsx'
+import { ReplayButton } from './board/Chronicle.tsx'
 import { useState } from 'react'
 import { UsersRound, ChevronRight, Settings2, RotateCcw } from 'lucide-react'
-import { heroes, stats, base, powers, type GameState } from '../game'
-import { type Table, network } from './session/useTable'
-import { defaults, load, type Config } from './session/storage'
-import { BotPicker } from './components/BotPicker'
-import { Portrait, colors } from './components/Portrait'
+import { heroes, stats, base, powers } from '../engine/rules.mts'
+import { type Table, network } from './session/useTable.ts'
+import { defaults, load, configValue, type Config } from './session/storage.ts'
+import { BotPicker } from './components/BotPicker.tsx'
+import { Portrait, colors } from './components/Portrait.tsx'
 const races = ['Ogre', 'Slime', 'Gobelin', 'Squelette', 'Cyclope', 'Démon']
 export function Lobby({ table: t }: { table: Table }) {
   const [hero, setHero] = useState(0),
@@ -23,11 +24,11 @@ export function Lobby({ table: t }: { table: Table }) {
     ),
     [humans, setHumans] = useState(2)
   const [config, update] = useState<Config>(
-    () => load<Config>('config') || defaults,
+    () => load('config', configValue) || defaults,
   )
   const [bots, setBots] = useState<number[]>([])
   const networkBots = bots.slice(0, n - humans)
-  const saved = load<GameState>('solo')
+  const saved = load('solo', gameState)
   if (t.session?.waiting) return <Waiting table={t} />
   return (
     <main className="lobby">
@@ -263,7 +264,7 @@ export function Lobby({ table: t }: { table: Table }) {
         </div>
       ) : (
         <p className="muted">
-          Pour jouer en réseau, lance Jouer.sh sur le PC hôte.
+          Pour jouer en réseau, lance scripts/Jouer.sh sur le PC hôte.
         </p>
       )}
       <footer className="row">

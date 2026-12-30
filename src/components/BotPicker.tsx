@@ -1,5 +1,5 @@
-import { heroes } from '../../game'
-import { Portrait } from './Portrait'
+import { heroes } from '../../engine/rules.mts'
+import { Portrait } from './Portrait.tsx'
 
 type Props = {
   hero: number

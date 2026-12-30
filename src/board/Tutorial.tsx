@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { create, view, step } from '../../game'
-import { Card, PreviewProvider } from '../components/Cards'
-import { Portrait } from '../components/Portrait'
-import { Dice } from './Feedback'
-import { Relics } from './Players'
+import { create, view, step } from '../../engine/rules.mts'
+import { Card, PreviewProvider } from '../components/Cards.tsx'
+import { Portrait } from '../components/Portrait.tsx'
+import { Dice } from './Feedback.tsx'
+import { Relics } from './Players.tsx'
 const lessons = [
   [
     'skip',

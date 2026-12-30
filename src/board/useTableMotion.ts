@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import type { View } from '../../game'
+import type { View } from '../../engine/rules.mts'
 
 export function useTableMotion(v: View, speed: number) {
   const surface = useRef<HTMLElement>(null),

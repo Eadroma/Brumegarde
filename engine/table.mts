@@ -1,5 +1,7 @@
+import { gameState, integers, record } from './validation.mts'
+export { record, integers } from './validation.mts'
 import * as G from './rules.mts'
-import type { GameState } from '../game.js'
+import type { GameState } from './rules.mts'
 import { completeRoster, validateBots } from './roster.mts'
 import { checkProfiles, defaults } from './profiles.mts'
 
@@ -24,7 +26,8 @@ export interface Command {
   index: number
   rev: number
 }
-interface Room {
+export interface Room {
+  saved?: number
   n: number
   humans?: number
   bots?: number[]
@@ -48,7 +51,13 @@ function checkHero(h: number) {
   valid(Number.isInteger(h) && h >= 0 && h < 6, 'Choisis un monstre')
 }
 export function createRoom(
-  { n, hero, humans, bots = [], profiles = defaults }: Command,
+  {
+    n,
+    hero,
+    humans,
+    bots = [],
+    profiles = defaults,
+  }: Pick<Command, 'hero' | 'n' | 'humans' | 'bots' | 'profiles'>,
   now: number,
   key: string,
 ): Room {
@@ -190,5 +199,106 @@ export function updateRoom(r: Room, cmd: Command, now: number, random: Random) {
     absent: missing(),
     canReplace: leader === i,
     substitutes: g.substitutes ?? [],
+  }
+}
+
+export function isRoom(value: unknown): value is Room {
+  if (
+    !record(value) ||
+    !Number.isSafeInteger(value.last) ||
+    typeof value.n !== 'number' ||
+    ![3, 4, 5, 6].includes(value.n) ||
+    (value.humans !== undefined &&
+      (typeof value.humans !== 'number' ||
+        !Number.isInteger(value.humans) ||
+        value.humans < 1 ||
+        value.humans > value.n)) ||
+    (value.next !== undefined && !Number.isSafeInteger(value.next)) ||
+    (value.saved !== undefined && !Number.isSafeInteger(value.saved)) ||
+    !integers(value.ids) ||
+    !integers(value.seen) ||
+    !Array.isArray(value.keys) ||
+    !value.keys.every((k) => typeof k === 'string') ||
+    value.keys.length === 0 ||
+    value.keys.length > (value.humans ?? 2) ||
+    value.ids.length !== (value.g ? value.n : value.keys.length) ||
+    new Set(value.ids).size !== value.ids.length ||
+    value.ids.some((h) => h < 0 || h >= 6) ||
+    value.keys.length !== value.seen.length
+  )
+    return false
+  if (
+    value.ready !== undefined &&
+    (!Array.isArray(value.ready) ||
+      value.ready.length !== value.keys.length ||
+      !value.ready.every((b) => typeof b === 'boolean'))
+  )
+    return false
+  // Après le lancement, ids contient aussi les héros réservés aux robots.
+  try {
+    const bots = value.bots === undefined ? [] : value.bots
+    validateBots(value.n, value.ids[0], value.humans ?? 2, bots)
+    if (value.ids.slice(0, value.keys.length).some((id) => bots.includes(id)))
+      return false
+    if (value.profiles !== undefined) checkProfiles(value.profiles)
+  } catch {
+    return false
+  }
+  const g = value.g
+  return g === undefined || (gameState(g) && g.ps.length === value.n)
+}
+export function operation(op: unknown): op is Command['op'] {
+  return (
+    typeof op === 'string' &&
+    [
+      'create',
+      'join',
+      'ready',
+      'release',
+      'leave',
+      'poll',
+      'move',
+      'watch',
+      'replace',
+    ].includes(op)
+  )
+}
+// Les champs absents ne sont pas utilisés par cette opération.
+export function command(
+  data: Record<string, unknown>,
+  op: Command['op'],
+): Command {
+  const { code, key, profiles, bots, humans } = data
+  const integer = (name: string) => {
+    const v = data[name]
+    valid(
+      v === undefined || (typeof v === 'number' && Number.isSafeInteger(v)),
+      'Requête invalide',
+    )
+    const mandatory =
+      (name === 'n' && op === 'create') ||
+      (name === 'hero' && (op === 'create' || op === 'join')) ||
+      (name === 'index' && ['release', 'move', 'replace'].includes(op)) ||
+      (name === 'rev' && op === 'move')
+    valid(!mandatory || v !== undefined, 'Requête invalide')
+    return v ?? 0
+  }
+  valid(
+    (profiles === undefined || integers(profiles)) &&
+      (bots === undefined || integers(bots)) &&
+      (humans === undefined || typeof humans === 'number'),
+    'Requête invalide',
+  )
+  return {
+    op,
+    code: typeof code === 'string' ? code : '',
+    key: typeof key === 'string' ? key : '',
+    hero: integer('hero'),
+    n: integer('n'),
+    index: integer('index'),
+    rev: integer('rev'),
+    humans,
+    bots,
+    profiles,
   }
 }

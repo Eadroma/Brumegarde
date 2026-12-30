@@ -1,10 +1,18 @@
+import { replay } from '../../engine/validation.mts'
 import { useEffect, useState } from 'react'
 import { Crown, Pause, Play } from 'lucide-react'
 import type { Frame } from '../../engine/history.mts'
-import { actions, challenge, gear, heroes, lands, type View } from '../../game'
-import { Portrait } from '../components/Portrait'
-import { Card, PreviewProvider } from '../components/Cards'
-import { load } from '../session/storage'
+import {
+  actions,
+  challenge,
+  gear,
+  heroes,
+  lands,
+  type View,
+} from '../../engine/rules.mts'
+import { Portrait } from '../components/Portrait.tsx'
+import { Card, PreviewProvider } from '../components/Cards.tsx'
+import { load } from '../session/storage.ts'
 
 function describe(f: Frame) {
   const m = f.move
@@ -209,7 +217,7 @@ export function Replay({ frames }: { frames: Frame[] }) {
 }
 export function ReplayButton({ frames }: { frames?: Frame[] }) {
   const [open, toggle] = useState(false)
-  const [saved] = useState(() => (frames ? null : load<Frame[]>('replay')))
+  const [saved] = useState(() => (frames ? null : load('replay', replay)))
   const list = frames ?? saved
   if (!list?.length) return null
   return (

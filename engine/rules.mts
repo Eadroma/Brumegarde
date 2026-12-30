@@ -1,3 +1,5 @@
+// Web Crypto commun aux trois environnements, sans dépendance au DOM.
+declare const crypto: { getRandomValues(bytes: Uint8Array): Uint8Array }
 import {
   active,
   wage,

@@ -1,7 +1,7 @@
-import { RelicArt } from './RelicArt'
+import { RelicArt } from './RelicArt.tsx'
 import { Crown, Sparkles, Shield } from 'lucide-react'
-import { gems, lands } from '../../game'
-import type { Decisions } from './Decisions'
+import { gems, lands } from '../../engine/rules.mts'
+import type { Decisions } from './Decisions.tsx'
 
 export function Relic({ id }: { id: number }) {
   return (

@@ -1,14 +1,14 @@
-import { trackReplay } from './database'
+import { trackReplay } from './database.ts'
 import { useState, useEffect } from 'react'
-import { heroes, actions, type View } from '../../game'
+import { heroes, actions, type View } from '../../engine/rules.mts'
 import type { Report } from '../../engine/simulation.mts'
-import { download, load, save } from '../session/storage'
-import { colors } from '../components/Portrait'
-import { records, matchId, type RecordSummary } from './records'
+import { download, load, save, textValue } from '../session/storage.ts'
+import { colors } from '../components/Portrait.tsx'
+import { records, matchId, type RecordSummary } from './records.ts'
 
 export function Notes({ id, round }: { id: string; round: number }) {
   const key = 'notes-' + id
-  const [value, set] = useState(() => load<string>(key) ?? '')
+  const [value, set] = useState(() => load(key, textValue) ?? '')
   const [error, warn] = useState(false)
   function write(text: string) {
     set(text)
@@ -232,7 +232,10 @@ export function Notebook({ report }: { report?: Report }) {
           download(
             'carnet-v18.json',
             JSON.stringify(
-              all.map((x) => ({ ...x, notes: load('notes-' + x.id) })),
+              all.map((x) => ({
+                ...x,
+                notes: load('notes-' + x.id, textValue),
+              })),
             ),
           )
         }

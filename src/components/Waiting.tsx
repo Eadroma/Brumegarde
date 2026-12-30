@@ -1,7 +1,7 @@
 import { Crown } from 'lucide-react'
-import { heroes } from '../../game'
-import type { Table } from '../session/useTable'
-import { Portrait } from './Portrait'
+import { heroes } from '../../engine/rules.mts'
+import type { Table } from '../session/useTable.ts'
+import { Portrait } from './Portrait.tsx'
 
 export function Waiting({ table: t }: { table: Table }) {
   const s = t.session!

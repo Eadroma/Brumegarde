@@ -1,4 +1,4 @@
-import { heroes } from '../../game'
+import { heroes } from '../../engine/rules.mts'
 import { levels, plans, profile } from '../../engine/profiles.mts'
 export function Profiles({
   hero,

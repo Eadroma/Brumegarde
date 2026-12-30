@@ -1,8 +1,9 @@
-import { landscapes } from './landscapes'
+import { integers } from '../../engine/validation.mts'
+import { landscapes } from './landscapes.ts'
 import { useEffect, useRef, useState } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
-import type { View } from '../../game'
-import { load, save } from '../session/storage'
+import type { View } from '../../engine/rules.mts'
+import { load, save } from '../session/storage.ts'
 
 const chords = [
   [146.83, 220, 293.66, 349.23, 440, 523.25],
@@ -107,7 +108,7 @@ export function Sound({
   const [enabled, set] = useState(false),
     [vol, change] = useState(() => {
       const [music = 20, effects = 45, ambience = 33] =
-        load<number[]>('volume') ?? []
+        load('volume', integers) ?? []
       return [music, effects, ambience]
     })
   const [unavailable, fail] = useState(false)

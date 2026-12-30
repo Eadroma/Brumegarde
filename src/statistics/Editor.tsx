@@ -11,7 +11,7 @@ import {
   penalties,
 } from '../../engine/catalog.mts'
 import { standard, type Variant } from '../../engine/variants.mts'
-import type { Prices } from '../../game'
+import type { Prices } from '../../engine/rules.mts'
 export type Edition = { variant: Variant; prices: Prices }
 export const fresh = (): Edition => ({
   variant: standard(),
